@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор обоев и клея — рулоны, полосы и стоимость | МастерРасчёт</title>
+  <meta name="description" content="Онлайн-калькулятор обоев и клея: полосы из рулона, общее количество полос по периметру, рулоны с учётом раппорта и запаса на подрезку, пачки клея и итоговая стоимость.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/wallpaper.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Ремонт и отделка</a></li>
+        <li>Обои и клей</li>
+      </ol>
+      <h1>Калькулятор обоев и клея</h1>
+      <p class="page-head__lead">
+        Укажите размеры комнаты, параметры рулона и раппорт — калькулятор посчитает полосы из
+        рулона, общее количество полос по периметру, рулоны к покупке, пачки клея и стоимость.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Помещение и рулон <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="room-length">Длина комнаты, м</label>
+              <input id="room-length" type="number" min="0" max="500" step="0.01" value="4" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="room-width">Ширина комнаты, м</label>
+              <input id="room-width" type="number" min="0" max="500" step="0.01" value="3" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="wall-height">Высота потолков, м</label>
+              <input id="wall-height" type="number" min="0" max="20" step="0.01" value="2.7" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="deduct-width">Суммарная ширина окон и дверей, м</label>
+              <div class="input-suffix">
+                <input id="deduct-width" type="number" min="0" max="1000" step="0.01" value="2.5" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Эти участки стен не оклеиваются, полосы на них не нужны.</small>
+            </div>
+
+            <div class="field">
+              <label for="roll-width">Ширина рулона</label>
+              <select id="roll-width">
+                <option value="0.53" selected>0,53 м</option>
+                <option value="1.06">1,06 м</option>
+                <option value="custom">Свой размер</option>
+              </select>
+            </div>
+
+            <div class="field" id="custom-width-field" hidden>
+              <label for="custom-width">Своя ширина рулона, м</label>
+              <input id="custom-width" type="number" min="0.1" max="10" step="0.01" value="0.53" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="roll-length">Длина рулона</label>
+              <select id="roll-length">
+                <option value="10.05" selected>10,05 м</option>
+                <option value="15">15 м</option>
+                <option value="25">25 м</option>
+                <option value="custom">Свой размер</option>
+              </select>
+            </div>
+
+            <div class="field" id="custom-length-field" hidden>
+              <label for="custom-length">Своя длина рулона, м</label>
+              <input id="custom-length" type="number" min="1" max="100" step="0.01" value="10.05" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="rapport">Раппорт / подгон рисунка, см</label>
+              <select id="rapport">
+                <option value="0" selected>Без подгонки (0 см)</option>
+                <option value="32">32 см</option>
+                <option value="53">53 см</option>
+                <option value="64">64 см</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="reserve-strip">Запас на подрезку, см на полосу</label>
+              <div class="input-suffix">
+                <input id="reserve-strip" type="number" min="0" max="100" step="1" value="10" inputmode="decimal">
+                <span>см</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="roll-price">Цена 1 рулона, ₽</label>
+              <div class="input-suffix">
+                <input id="roll-price" type="number" min="0" max="1000000" step="1" value="2200" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="glue-area">Площадь оклейки 1 пачкой клея, м²</label>
+              <div class="input-suffix">
+                <input id="glue-area" type="number" min="1" max="500" step="1" value="30" inputmode="decimal">
+                <span>м²</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="glue-price">Цена 1 пачки клея, ₽</label>
+              <div class="input-suffix">
+                <input id="glue-price" type="number" min="0" max="1000000" step="1" value="450" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">
+                Полос из 1 рулона
+                <small class="result__note">с учётом раппорта</small>
+              </span>
+              <span class="result__value" id="strips-per-roll">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Всего полос по периметру
+                <small class="result__note" id="strips-note">периметр 0,00 м</small>
+              </span>
+              <span class="result__value" id="strips-total">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Рулонов к покупке</span>
+              <span class="result__value" id="rolls-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Пачек клея
+                <small class="result__note">по площади стен</small>
+              </span>
+              <span class="result__value" id="glue-packs">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость обоев</span>
+              <span class="result__value" id="wallpaper-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость клея</span>
+              <span class="result__value" id="glue-cost">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общая стоимость</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает длину полосы как высоту стены плюс запас на подрезку и раппорт,
+          делит длину рулона на длину полосы и округляет вниз. Общее число полос — это периметр
+          без окон и дверей, делённый на ширину рулона с округлением вверх.
+        </p>
+
+        <h3>1. Периметр без проёмов</h3>
+        <code class="formula">P = 2 × (Длина + Ширина) − Суммарная ширина проёмов</code>
+
+        <h3>2. Длина одной полосы</h3>
+        <p>К высоте стены добавляется запас на подрезку и полный раппорт — иначе рисунок не совпадёт.</p>
+        <code class="formula">L полосы = Высота + Запас на подрезку + Раппорт</code>
+
+        <h3>3. Полос из одного рулона</h3>
+        <code class="formula">Полосы = ⌊ Длина рулона / L полосы ⌋</code>
+
+        <h3>4. Всего полос и рулонов</h3>
+        <code class="formula">Всего полос = ⌈ P / Ширина рулона ⌉</code>
+        <code class="formula">Рулоны = ⌈ Всего полос / Полос из рулона ⌉</code>
+
+        <h3>5. Клей</h3>
+        <code class="formula">Пачки клея = ⌈ (P × Высота) / Площадь оклейки 1 пачки ⌉</code>
+
+        <h3>6. Стоимость</h3>
+        <code class="formula">Итого = Рулоны × Цена рулона + Пачки клея × Цена пачки</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>При раппорте 53–64 см полоса может «съесть» почти весь рулон — берите запас на брак.</li>
+          <li>Обои с крупным рисунком требуют подгонки каждой полосы, поэтому запас 10 см может быть мал.</li>
+          <li>Клей для виниловых и флизелиновых обоев отличается — проверьте норму на упаковке.</li>
+          <li>Окна и двери вычитаются только по ширине: высота стены остаётся прежней.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="wallpaper.html">Обои и клей</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

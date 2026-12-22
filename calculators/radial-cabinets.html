@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расчёт радиусных шкафов и гнутых фасадов — калькулятор | МастерРасчёт</title>
+  <meta name="description" content="Калькулятор радиусных шкафов: радиус кривизны и центральный угол, длина дуги фасада, площадь гнутого фасада, заготовки дна и полок, длина криволинейной кромки, чертёж вида сверху и спецификация для заказа.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/radial-cabinets.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Радиусные шкафы</li>
+      </ol>
+      <h1>Расчёт радиусных шкафов и гнутых фасадов</h1>
+      <p class="page-head__lead">
+        Выберите форму модуля, задайте ширину по проёму, боковые глубины и прогиб дуги.
+        Калькулятор посчитает радиус кривизны, центральный угол, длину дуги фасада, площадь
+        гнутого фасада, заготовки дна, крышки и полок, длину криволинейной кромки и стоимость.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры модуля <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Форма модуля</span>
+              <div class="mode-switch mode-switch--three" role="radiogroup" aria-label="Форма радиусного модуля">
+                <label class="mode-switch__option is-active" data-form-option="convex">
+                  <input type="radio" name="cabinet-form" value="convex" checked>
+                  <span>Выпуклый<br>(наружный радиус)</span>
+                </label>
+                <label class="mode-switch__option" data-form-option="concave">
+                  <input type="radio" name="cabinet-form" value="concave">
+                  <span>Вогнутый<br>(внутренний радиус)</span>
+                </label>
+                <label class="mode-switch__option" data-form-option="quarter">
+                  <input type="radio" name="cabinet-form" value="quarter">
+                  <span>Угловой сегмент<br>(четверть круга)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field field--wide">
+              <label for="chord-width">Ширина модуля по проёму / хорде, мм</label>
+              <input id="chord-width" type="number" min="100" max="6000" step="10" value="900" inputmode="numeric">
+              <small>Расстояние между передними углами модуля по фасаду.</small>
+            </div>
+
+            <div class="field">
+              <label for="depth-left">Боковая глубина слева, мм</label>
+              <input id="depth-left" type="number" min="50" max="2000" step="10" value="400" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="depth-right">Боковая глубина справа, мм</label>
+              <input id="depth-right" type="number" min="50" max="2000" step="10" value="400" inputmode="numeric">
+            </div>
+
+            <div class="field" id="bulge-field">
+              <label for="bulge">Выступ / прогиб дуги по центру, мм</label>
+              <div class="input-suffix">
+                <input id="bulge" type="number" min="1" max="3000" step="5" value="120" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Для выпуклого — насколько дуга выступает вперёд, для вогнутого — насколько прогибается внутрь.</small>
+            </div>
+
+            <div class="field">
+              <label for="cabinet-height">Высота шкафа, мм</label>
+              <input id="cabinet-height" type="number" min="100" max="4000" step="10" value="2000" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="shelves-count">Внутренних радиусных полок, шт.</label>
+              <input id="shelves-count" type="number" min="0" max="30" step="1" value="2" inputmode="numeric">
+              <small>Дно и крышка считаются всегда, полки — сверх них.</small>
+            </div>
+
+            <div class="field">
+              <label for="layers-count">Слоёв материала гнутого фасада</label>
+              <select id="layers-count">
+                <option value="1">1 слой (готовый гнётый фасад)</option>
+                <option value="2" selected>2 слоя (склейка самостоятельно)</option>
+                <option value="3">3 слоя (склейка самостоятельно)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="price-m2">Цена за 1 м² радиусного фасада, ₽</label>
+              <div class="input-suffix">
+                <input id="price-m2" type="number" min="0" max="1000000" step="10" value="6500" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="price-edge">Цена 1 м кромки, ₽</label>
+              <div class="input-suffix">
+                <input id="price-edge" type="number" min="0" max="100000" step="1" value="250" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+          </form>
+
+          <p class="status" id="calc-status" role="status"></p>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">
+                Радиус кривизны R
+                <small class="result__note">по хорде и прогибу</small>
+              </span>
+              <span class="result__value" id="radius-value">0 мм</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Центральный угол дуги</span>
+              <span class="result__value" id="angle-value">0°</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Длина дуги фасада
+                <small class="result__note">развёртка гнётого фасада</small>
+              </span>
+              <span class="result__value" id="arc-length">0 мм</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь гнутого фасада</span>
+              <span class="result__value" id="facade-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Материал фасада
+                <small class="result__note">с учётом слоёв склейки</small>
+              </span>
+              <span class="result__value" id="facade-material">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Заготовка дна / крышки / полки
+                <small class="result__note">габаритный прямоугольник</small>
+              </span>
+              <span class="result__value result__value--text" id="blank-size">0 × 0 мм</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Площадь заготовок
+                <small class="result__note">дно + крышка + полки</small>
+              </span>
+              <span class="result__value result__value--text" id="blank-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Кромка по кривым торцам
+                <small class="result__note">с запасом 10 %</small>
+              </span>
+              <span class="result__value" id="edge-length">0,00 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость фасада</span>
+              <span class="result__value" id="facade-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость кромки</span>
+              <span class="result__value" id="edge-cost">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Итого фасад и кромка</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-spec">Скопировать спецификацию для заказа</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel" aria-labelledby="scheme-title">
+        <h2 class="panel__title" id="scheme-title">Чертёж модуля <span>вид сверху, в масштабе</span></h2>
+
+        <div class="scheme" id="svg-output"></div>
+
+        <p class="scheme__caption">
+          Пунктиром показан габаритный прямоугольник заготовки для раскроя дна, крышки и полок,
+          толстой линией — лицевая дуга фасада, штрихпунктиром — радиус кривизны R.
+        </p>
+
+        <div class="hint-box">
+          <p><b>Выпуклый модуль</b> — дуга смотрит наружу и выступает за линию хорды на величину прогиба.</p>
+          <p><b>Вогнутый модуль</b> — дуга прогибается внутрь, фасад «огибает» содержимое шкафа.</p>
+          <p><b>Угловой сегмент</b> — четверть круга: угол 90°, а прогиб определяется автоматически из хорды.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Модуль в плане — круговой сегмент. По хорде (ширине по проёму), глубинам по краям и
+          прогибу дуги в центре восстанавливается окружность: из неё берутся радиус, центральный
+          угол и длина дуги. Развёртка дуги — это ширина гнутого фасада в развернутом виде.
+        </p>
+
+        <h3>1. Хорда дуги</h3>
+        <p>Если боковые глубины разные, хорда соединяет передние углы модуля и чуть длиннее ширины проёма.</p>
+        <code class="formula">c = √ (W² + (Глубина справа − Глубина слева)²)</code>
+
+        <h3>2. Радиус кривизны и угол</h3>
+        <p>Для обычной дуги по хорде c и прогибу h:</p>
+        <code class="formula">R = (c² / 4 + h²) / (2 × h)</code>
+        <code class="formula">θ = 2 × arcsin( c / (2 × R) )</code>
+        <p>Для четверти круга угол фиксирован — 90°, а прогиб следует из хорды:</p>
+        <code class="formula">R = c / √2 &nbsp;·&nbsp; h = R × (1 − √2 / 2) ≈ 0,293 × R</code>
+        <p>Прогиб не может превышать половину хорды: при h = c / 2 дуга становится полукругом.</p>
+
+        <h3>3. Длина дуги и площадь фасада</h3>
+        <code class="formula">L дуги = R × θ (θ в радианах)</code>
+        <code class="formula">S фасада = (L дуги / 1000) × (Высота / 1000)</code>
+        <code class="formula">Материал фасада = S фасада × Слои</code>
+        <p>
+          Слои важны при самостоятельной склейке гнётого фасада из нескольких тонких листов:
+          расход материала растёт пропорционально, поэтому стоимость считается по площади материала.
+        </p>
+
+        <h3>4. Заготовки дна, крышки и полок</h3>
+        <p>
+          Все радиусные горизонтальные детали имеют одинаковую форму в плане, поэтому для
+          раскроя берётся габаритный прямоугольник, описывающий сегмент.
+        </p>
+        <code class="formula">Глубина заготовки = max(Глубина слева, Глубина справа, глубина дуги в центре)</code>
+        <code class="formula">S заготовки = Ширина × Глубина заготовки / 1 000 000</code>
+        <code class="formula">S всего = S заготовки × (2 + число полок)</code>
+
+        <h3>5. Кромка по криволинейным торцам</h3>
+        <p>Кромится лицевой кривой торец дна, крышки и каждой полки. Запас 10 % покрывает подрезку и стыки.</p>
+        <code class="formula">L кромки = L дуги × (2 + Полки) × 1,10 / 1000</code>
+
+        <h3>6. Стоимость</h3>
+        <code class="formula">Фасад = Материал фасада × Цена за м²</code>
+        <code class="formula">Кромка = L кромки × Цена за метр</code>
+        <code class="formula">Итого = Фасад + Кромка</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Радиусный фасад гнётся с припуском: заложите 3–5 мм на толщину слоя и шлифовку.</li>
+          <li>Для гнутого фасада из 2–3 слоёв фанеры 4 мм общий радиус должен быть не меньше 100 мм.</li>
+          <li>Кромка на радиусный торец наносится гибким ПВХ 2 мм или мягким ABS — обычный жёсткий ПВХ не ляжет.</li>
+          <li>Прямые торцы заготовок в расчёт кромки не входят — при необходимости добавьте их отдельно.</li>
+          <li>Радиусные полки обычно ставят на 1–2 держателя меньше, чем прямые: проверьте нагрузку.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="radial-cabinets.html">Радиусные шкафы</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

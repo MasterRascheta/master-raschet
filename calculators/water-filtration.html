@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор водоочистки и умягчения воды: суточный и пиковый расход, типоразмер колонны умягчителя или обезжелезивателя (1054, 1252, 1354), объём засыпки, фильтроцикл и расход соли.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор водоочистки и умягчения воды — колонны, засыпка, соль | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/water-filtration.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Инженерные системы</a></li>
+        <li>Водоочистка и умягчение</li>
+      </ol>
+      <h1>Калькулятор водоочистки и умягчения воды</h1>
+      <p class="page-head__lead">
+        Укажите количество проживающих, пиковый расход, жёсткость и железо в воде,
+        источник водоснабжения. Калькулятор подберёт типоразмер колонны умягчителя
+        или обезжелезивателя, объём засыпки, фильтроцикл до регенерации и расход соли.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры водопотребления <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="people-count">Количество проживающих, чел.</label>
+              <input id="people-count" type="number" min="1" max="30" step="1" value="3" inputmode="numeric">
+              <small>Норма водопотребления — 200 л на человека в сутки.</small>
+            </div>
+
+            <div class="field">
+              <label for="peak-faucets">Пиковый расход: открытых кранов, шт.</label>
+              <input id="peak-faucets" type="number" min="1" max="10" step="1" value="2" inputmode="numeric">
+              <small>Одновременно открытых точек — для подбора производительности.</small>
+            </div>
+
+            <div class="field">
+              <label for="hardness">Жёсткость воды, °Ж</label>
+              <div class="input-suffix">
+                <input id="hardness" type="number" min="0" max="30" step="0.5" value="8" inputmode="decimal">
+                <span>°Ж</span>
+              </div>
+              <small>1 °Ж ≈ 17,8 мг-экв/л. Больше 7 °Ж — жёсткая вода.</small>
+            </div>
+
+            <div class="field">
+              <label for="iron-content">Содержание железа, мг/л</label>
+              <div class="input-suffix">
+                <input id="iron-content" type="number" min="0" max="30" step="0.1" value="0.5" inputmode="decimal">
+                <span>мг/л</span>
+              </div>
+              <small>Больше 0,3 мг/л — нужно обезжелезивание.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="water-source">Источник воды</label>
+              <select id="water-source">
+                <option value="well" selected>Скважина</option>
+                <option value="borehole">Колодец</option>
+                <option value="central">Централизованный водопровод</option>
+              </select>
+              <small>Для скважины добавляется коэффициент запас на пиковые заборы.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по водоочистке <span>подбор системы</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Суточный расход воды</span>
+              <span class="result__value" id="daily-volume">0 м³/сутки</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Пиковый расход</span>
+              <span class="result__value" id="peak-flow">0 м³/ч</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Типоразмер колонны</span>
+              <span class="result__value" id="column-size">1054</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём засыпки</span>
+              <span class="result__value" id="media-volume">0 л</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Фильтроцикл до регенерации</span>
+              <span class="result__value" id="filter-cycle">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Соль на одну промывку</span>
+              <span class="result__value" id="salt-per-regen">0 кг</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="system-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Подбор оборудования <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="system-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Рекомендуемая производительность системы</td>
+                <td id="system-foot-total">0 м³/ч</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Типоразмер колонны выбирается по производительности: 1054 — до 1,0 м³/ч, 1252 — до 1,6 м³/ч, 1354 — до 2,2 м³/ч.</p>
+          <p>Если железо и жёсткость высокие, обезжелезиватель ставится перед умягчителем в два резервуара.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет расход воды, подбирает производительность и типоразмер колонны
+          по объёму засыпки, рассчитывает фильтроцикл и расход соли на регенерацию.
+        </p>
+
+        <h3>1. Суточный и пиковый расход</h3>
+        <code class="formula">Суточный расход = Люди × 200 л / 1000</code>
+        <code class="formula">Пиковый расход = Открытые краны × 0,25 м³/ч</code>
+        <p>0,25 м³/ч — типовая производительность одного открытого смесителя.</p>
+
+        <h3>2. Подбор типоразмера колонны</h3>
+        <p>Производительность колонны зависит от её типоразмера и объёма засыпки:</p>
+        <ul>
+          <li>1054 (диаметр 219 мм, ~10 л смолы) — до 1,0 м³/ч;</li>
+          <li>1252 (диаметр 250 мм, ~15 л смолы) — до 1,6 м³/ч;</li>
+          <li>1354 (диаметр 300 мм, ~25 л смолы) — до 2,2 м³/ч.</li>
+        </ul>
+
+        <h3>3. Объём засыпки</h3>
+        <code class="formula">Засыпка = Пиковый расход × 10 л/м³/ч</code>
+        <p>
+          Объём ионообменной смолы рассчитывается из требуемой производительности
+          при скорости фильтрации 20–25 м³/ч на 1 м³ смолы.
+        </p>
+
+        <h3>4. Фильтроцикл до регенерации</h3>
+        <code class="formula">Фильтроцикл = Объём смолы × 150 (объёмов на 1 м³ смолы)</code>
+        <p>
+          Ресурс смолы до регенерации зависит от жёсткости воды: при высокой жёсткости
+          фильтроцикл сокращается, и промывки становятся чаще.
+        </p>
+
+        <h3>5. Расход соли на промывку</h3>
+        <code class="formula">Соль = Объём смолы × 0,16 кг/л</code>
+        <p>
+          На одну регенерацию требуется примерно 160 г таблетированной соли на литр смолы.
+          Для колодца и скважины расход может увеличиваться из-за железа и взвеси.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: точный подбор делает поставщик по анализу воды.</li>
+          <li>При железе выше 3 мг/л нужен аэрационный узел и каталитическая засыпка.</li>
+          <li>Для колодца добавьте механический фильтр тонкой очистки перед колонной.</li>
+          <li>Регенерация идёт ночью: заложите слив и подпитку солёным раствором.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="water-pipes.html">Водоснабжение</a> · <a href="water-filtration.html">Водоочистка</a> · <a href="sewage-slope.html">Канализация</a> · <a href="radiators-heating.html">Радиаторы</a> · <a href="warm-floor.html">Тёплый пол</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

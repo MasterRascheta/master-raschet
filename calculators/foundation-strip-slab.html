@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор ленточного и плитного фундамента + утепление ЭППС — МастерРасчёт</title>
+  <meta name="description" content="Онлайн-расчёт МЗЛФ, заглублённой ленты, монолитной плиты и УШП: бетон M250/M300, песчано-щебёночная подушка, опалубка, арматура и подробное утепление ЭППС по зонам.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="#foundation-formulas">Формулы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Калькуляторы</a></li>
+        <li>Ленточный и плитный фундамент</li>
+      </ol>
+      <h1>Калькулятор ленточного и плитного фундамента + утепление ЭППС</h1>
+      <p class="page-head__lead">
+        Рассчитайте бетон, песчано-щебёночную подушку, опалубку и арматуру для МЗЛФ,
+        заглублённой ленты или монолитной плиты / УШП. Контур можно задать прямоугольником,
+        Г- или П-образной формой либо свободными участками, а утепление ЭППС считать
+        отдельными зонами со своей толщиной слоя.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <div class="calc-main">
+          <section class="panel" id="calc-form" aria-labelledby="construction-title">
+            <h2 class="panel__title" id="construction-title">Конструкция и режим <span>шаг 1</span></h2>
+            <div class="form-grid">
+              <div class="field field--wide">
+                <span class="field__label" id="foundationTypeLabel">Тип фундамента</span>
+                <div class="mode-switch mode-switch--three" role="radiogroup" aria-labelledby="foundationTypeLabel">
+                  <label class="mode-switch__option is-active">
+                    <input type="radio" name="foundationType" value="mzlf" checked>
+                    <span>МЗЛФ</span>
+                  </label>
+                  <label class="mode-switch__option">
+                    <input type="radio" name="foundationType" value="deep">
+                    <span>Заглублённая лента</span>
+                  </label>
+                  <label class="mode-switch__option">
+                    <input type="radio" name="foundationType" value="slab">
+                    <span>Монолитная плита / УШП</span>
+                  </label>
+                </div>
+                <p class="field__hint" id="typeHint">
+                  МЗЛФ: малозаглублённая лента под ростверк или цоколь. Для неё считаются длина ленты,
+                  высота сечения, опалубка с двух сторон и продольная арматура с хомутами.
+                </p>
+              </div>
+
+              <div class="field field--wide">
+                <span class="field__label" id="modeLabel">Режим работы</span>
+                <div class="mode-switch" role="radiogroup" aria-labelledby="modeLabel">
+                  <label class="mode-switch__option is-active">
+                    <input type="radio" name="foundationMode" value="house" checked>
+                    <span>Отдельный дом</span>
+                  </label>
+                  <label class="mode-switch__option">
+                    <input type="radio" name="foundationMode" value="extension">
+                    <span>Пристрой</span>
+                  </label>
+                </div>
+                <p class="field__hint" id="modeHint">
+                  Отдельный дом: контур замкнут по всему периметру. Пристрой: замыкающая сторона
+                  считается линией примыкания к существующему дому, исключается из длины ленты и
+                  наружного периметра плиты, а по ней показывается деформационный шов.
+                </p>
+              </div>
+
+              <div class="field field--wide">
+                <span class="field__label" id="shapeLabel">Форма контура</span>
+                <div class="mode-switch mode-switch--four" role="radiogroup" aria-labelledby="shapeLabel">
+                  <label class="mode-switch__option is-active">
+                    <input type="radio" name="foundationShape" value="rect" checked>
+                    <span>Прямоугольник</span>
+                  </label>
+                  <label class="mode-switch__option">
+                    <input type="radio" name="foundationShape" value="l">
+                    <span>Г-образная</span>
+                  </label>
+                  <label class="mode-switch__option">
+                    <input type="radio" name="foundationShape" value="u">
+                    <span>П-образная</span>
+                  </label>
+                  <label class="mode-switch__option">
+                    <input type="radio" name="foundationShape" value="free">
+                    <span>Свободный контур</span>
+                  </label>
+                </div>
+                <p class="field__hint" id="shapeHint">
+                  Прямоугольник: задайте длину и ширину по наружным граням фундамента.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="geometry-title">
+            <h2 class="panel__title" id="geometry-title">Геометрия контура <span>шаг 2</span></h2>
+            <div class="form-grid" id="geometryFields">
+              <div class="field" id="geoFieldA">
+                <label for="geoA" id="geoALabel">Длина, м</label>
+                <div class="input-suffix">
+                  <input id="geoA" type="number" min="0.5" max="200" step="0.01" value="10" data-min="0.5" data-max="200" data-default="10" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field" id="geoFieldB">
+                <label for="geoB" id="geoBLabel">Ширина, м</label>
+                <div class="input-suffix">
+                  <input id="geoB" type="number" min="0.5" max="200" step="0.01" value="8" data-min="0.5" data-max="200" data-default="8" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field" id="geoFieldC" hidden>
+                <label for="geoC" id="geoCLabel">Вырез по длине C, м</label>
+                <div class="input-suffix">
+                  <input id="geoC" type="number" min="0.1" max="199.9" step="0.01" value="5" data-min="0.1" data-max="199.9" data-default="5" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field" id="geoFieldD" hidden>
+                <label for="geoD" id="geoDLabel">Вырез по ширине D, м</label>
+                <div class="input-suffix">
+                  <input id="geoD" type="number" min="0.1" max="199.9" step="0.01" value="4" data-min="0.1" data-max="199.9" data-default="4" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+            </div>
+            <p class="field__hint" id="geoHint">
+              Прямоугольник: задайте длину и ширину по наружным граням фундамента.
+            </p>
+
+            <div class="segments-block" id="segmentsBlock" hidden>
+              <div class="table-scroll">
+                <table class="details-table segments-table">
+                  <thead>
+                    <tr>
+                      <th class="segments-col-index">№</th>
+                      <th>Направление участка</th>
+                      <th class="segments-col-length">Длина</th>
+                      <th class="segments-col-action"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="segmentsBody"></tbody>
+                </table>
+              </div>
+              <div class="actions">
+                <button class="btn btn--ghost" type="button" id="addSegment">Добавить участок</button>
+              </div>
+              <p class="field__hint">
+                Для дома свободный контур замыкается автоматически от последней точки к первой.
+                Для пристроя вводите только наружные участки: линия между последней и первой точкой
+                считается примыканием к дому. Диагонали 45° задаются длиной самого участка;
+                при их наличии запас ЭППС увеличивается ещё на 5%.
+              </p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="concrete-title">
+            <h2 class="panel__title" id="concrete-title">Бетон, подушка и опалубка <span>шаг 3</span></h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="concreteGrade">Марка бетона</label>
+                <select id="concreteGrade">
+                  <option value="M250" selected>M250</option>
+                  <option value="M300">M300</option>
+                </select>
+                <small>В заказываемый объём уже включён запас +5%.</small>
+              </div>
+              <div class="field" id="stripWidthField">
+                <label for="stripWidth">Ширина ленты, м</label>
+                <div class="input-suffix">
+                  <input id="stripWidth" type="number" min="0.2" max="2" step="0.01" value="0.4" data-min="0.2" data-max="2" data-default="0.4" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field" id="stripHeightField">
+                <label for="stripHeight" id="stripHeightLabel">Высота ленты, м</label>
+                <div class="input-suffix">
+                  <input id="stripHeight" type="number" min="0.1" max="3" step="0.01" value="0.6" data-min="0.1" data-max="3" data-default="0.6" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cushionThickness">Толщина подушки ПГС, м</label>
+                <div class="input-suffix">
+                  <input id="cushionThickness" type="number" min="0.05" max="1.5" step="0.01" value="0.3" data-min="0.05" data-max="1.5" data-default="0.3" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="baseOverhang">Выступ подушки и ЭППС за грань, м</label>
+                <div class="input-suffix">
+                  <input id="baseOverhang" type="number" min="0" max="1" step="0.01" value="0.1" data-min="0" data-max="1" data-default="0.1" data-round="0.01">
+                  <span>м</span>
+                </div>
+                <small>Для ленты — с каждой стороны; для плиты — по наружному периметру.</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="rebar-title">
+            <h2 class="panel__title" id="rebar-title">Арматура <span>шаг 4</span></h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="rebarDiameter">Диаметр продольной арматуры / сетки</label>
+                <select id="rebarDiameter">
+                  <option value="12" selected>Ø12 мм</option>
+                  <option value="14">Ø14 мм</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stockLength">Длина хлыста</label>
+                <select id="stockLength">
+                  <option value="11.7" selected>11,7 м</option>
+                  <option value="6">6 м</option>
+                </select>
+              </div>
+              <div class="field" id="longBarsField">
+                <label for="longBars">Число продольных стержней</label>
+                <input id="longBars" type="number" min="2" max="12" step="1" value="4" data-min="2" data-max="12" data-default="4" data-round="1">
+                <small>Для ленты: обычно 4 шт. — 2 верхних и 2 нижних.</small>
+              </div>
+              <div class="field" id="clampSpacingField">
+                <label for="clampSpacing">Шаг хомутов Ø8, м</label>
+                <div class="input-suffix">
+                  <input id="clampSpacing" type="number" min="0.1" max="1" step="0.05" value="0.3" data-min="0.1" data-max="1" data-default="0.3" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field" id="slabMeshesField" hidden>
+                <label for="slabMeshes">Количество сеток</label>
+                <select id="slabMeshes">
+                  <option value="1" selected>1 сетка</option>
+                  <option value="2">2 сетки</option>
+                </select>
+              </div>
+              <div class="field" id="meshSpacingField" hidden>
+                <label for="meshSpacing">Шаг сетки, м</label>
+                <div class="input-suffix">
+                  <input id="meshSpacing" type="number" min="0.1" max="0.5" step="0.01" value="0.2" data-min="0.1" data-max="0.5" data-default="0.2" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cover">Защитный слой бетона</label>
+                <div class="input-suffix">
+                  <input id="cover" type="number" min="0.02" max="0.15" step="0.01" value="0.04" data-min="0.02" data-max="0.15" data-default="0.04" data-round="0.01">
+                  <span>м</span>
+                </div>
+              </div>
+            </div>
+            <p class="field__hint">
+              Масса 1 м: Ø12 — 0,888 кг; Ø14 — 1,208 кг; Ø8 — 0,395 кг. Для ленты считаются
+              продольные стержни и хомуты, для плиты — одна или две одинаковые сетки.
+              Хлысты округляются по общей потребности с запасом 5% на перехлёсты и углы.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="eps-title">
+            <h2 class="panel__title" id="eps-title">Утепление ЭППС <span>шаг 5</span></h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="epsSheetThickness">Толщина листа ЭППС</label>
+                <select id="epsSheetThickness">
+                  <option value="20">20 мм</option>
+                  <option value="30">30 мм</option>
+                  <option value="50" selected>50 мм</option>
+                  <option value="80">80 мм</option>
+                  <option value="100">100 мм</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="epsSheetSize">Размер листа</label>
+                <select id="epsSheetSize">
+                  <option value="580x1180">580×1180 мм · 0,6844 м²</option>
+                  <option value="600x1200" selected>600×1200 мм · 0,72 м²</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adhesiveRate">Расход клей-пены</label>
+                <div class="input-suffix">
+                  <input id="adhesiveRate" type="number" min="0.1" max="1.5" step="0.01" value="0.35" data-min="0.1" data-max="1.5" data-default="0.35" data-round="0.01">
+                  <span>кг/м²</span>
+                </div>
+                <small>На каждый слой утепления, с запасом +5%.</small>
+              </div>
+              <div class="field">
+                <label for="dowelRate">Дюбели-грибки для цоколя / торца</label>
+                <div class="input-suffix">
+                  <input id="dowelRate" type="number" min="1" max="12" step="0.5" value="5" data-min="1" data-max="12" data-default="5" data-round="0.5">
+                  <span>шт/м²</span>
+                </div>
+                <small>Учитываются только для вертикальной зоны, с запасом +5%.</small>
+              </div>
+            </div>
+
+            <div class="eps-zone-list" aria-label="Зоны утепления ЭППС">
+              <div class="eps-zone" data-zone="base">
+                <label class="eps-zone__check">
+                  <input type="checkbox" id="epsBaseEnabled" checked>
+                  <span>
+                    <b id="epsBaseName">Под подошвой ленты</b>
+                    <small id="epsBaseNote">Горизонтальный слой под бетоном по всей площади подошвы.</small>
+                  </span>
+                </label>
+                <div class="eps-zone__params">
+                  <div class="field">
+                    <label for="epsBaseThickness">Толщина слоя, мм</label>
+                    <div class="input-suffix">
+                      <input id="epsBaseThickness" type="number" min="20" max="600" step="5" value="100" data-min="20" data-max="600" data-default="100" data-round="1">
+                      <span>мм</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="eps-zone__area">
+                  <span>Площадь зоны</span>
+                  <b id="epsBaseArea">—</b>
+                </div>
+              </div>
+
+              <div class="eps-zone" data-zone="plinth">
+                <label class="eps-zone__check">
+                  <input type="checkbox" id="epsPlinthEnabled" checked>
+                  <span>
+                    <b>Наружный цоколь / торец</b>
+                    <small id="epsPlinthNote">Вертикальные грани по наружному периметру; только эта зона крепится дюбелями.</small>
+                  </span>
+                </label>
+                <div class="eps-zone__params">
+                  <div class="field">
+                    <label for="epsPlinthThickness">Толщина слоя, мм</label>
+                    <div class="input-suffix">
+                      <input id="epsPlinthThickness" type="number" min="20" max="600" step="5" value="50" data-min="20" data-max="600" data-default="50" data-round="1">
+                      <span>мм</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="eps-zone__area">
+                  <span>Площадь зоны</span>
+                  <b id="epsPlinthArea">—</b>
+                </div>
+              </div>
+
+              <div class="eps-zone" data-zone="apron">
+                <label class="eps-zone__check">
+                  <input type="checkbox" id="epsApronEnabled" checked>
+                  <span>
+                    <b>Утеплённая отмостка</b>
+                    <small id="epsApronNote">Горизонтальная полоса вдоль наружного периметра.</small>
+                  </span>
+                </label>
+                <div class="eps-zone__params">
+                  <div class="field">
+                    <label for="epsApronThickness">Толщина слоя, мм</label>
+                    <div class="input-suffix">
+                      <input id="epsApronThickness" type="number" min="20" max="600" step="5" value="50" data-min="20" data-max="600" data-default="50" data-round="1">
+                      <span>мм</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="apronWidth">Ширина отмостки, м</label>
+                    <div class="input-suffix">
+                      <input id="apronWidth" type="number" min="0.2" max="3" step="0.01" value="1" data-min="0.2" data-max="3" data-default="1" data-round="0.01">
+                      <span>м</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="eps-zone__area">
+                  <span>Площадь зоны</span>
+                  <b id="epsApronArea">—</b>
+                </div>
+              </div>
+            </div>
+            <p class="field__hint">
+              Толщина слоя — требуемая общая толщина утепления зоны. Калькулятор округляет её
+              до целого числа листов выбранной толщины. Запас листов: 5%, плюс ещё 5%, если в
+              контуре есть участки под 45°.
+            </p>
+          </section>
+        </div>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Результат <span>обновляется сразу</span></h2>
+          <div class="results__grid" aria-live="polite">
+            <div class="result result--total">
+              <div class="result__label">Бетон <span id="concreteGradeLabel">M250</span> (с запасом 5%)</div>
+              <div class="result__value">
+                <span id="resultConcrete">—</span>
+                <span class="result__note" id="resultConcreteNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label">Подушка ПГС</div>
+              <div class="result__value">
+                <span id="resultCushion">—</span>
+                <span class="result__note" id="resultCushionNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label">Опалубка</div>
+              <div class="result__value">
+                <span id="resultFormwork">—</span>
+                <span class="result__note" id="resultFormworkNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label" id="resultRebarMainLabel">Продольная арматура Ø12</div>
+              <div class="result__value">
+                <span id="resultRebarMain">—</span>
+                <span class="result__note" id="resultRebarMainNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label" id="resultRebarSecondaryLabel">Хомуты Ø8</div>
+              <div class="result__value">
+                <span id="resultRebarSecondary">—</span>
+                <span class="result__note" id="resultRebarSecondaryNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label">Проволока вязальная</div>
+              <div class="result__value">
+                <span id="resultWire">—</span>
+                <span class="result__note" id="resultWireNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label">Листы ЭППС</div>
+              <div class="result__value">
+                <span id="resultEpsSheets">—</span>
+                <span class="result__note" id="resultEpsNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label">Клей-пена</div>
+              <div class="result__value">
+                <span id="resultAdhesive">—</span>
+                <span class="result__note" id="resultAdhesiveNote">—</span>
+              </div>
+            </div>
+            <div class="result">
+              <div class="result__label">Дюбели-грибки</div>
+              <div class="result__value">
+                <span id="resultDowels">—</span>
+                <span class="result__note" id="resultDowelsNote">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="status" id="calcStatus" role="status" aria-live="polite"></div>
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copyEstimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="saveCalc">Сохранить расчёт</button>
+            <button class="btn" type="button" id="loadCalc">Загрузить</button>
+            <button class="btn" type="button" id="resetCalc">Сбросить</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="panel details-panel" aria-labelledby="estimate-title">
+        <h2 class="panel__title" id="estimate-title">Детальная смета <span id="estimateMeta">—</span></h2>
+        <div class="table-scroll">
+          <table class="details-table estimate-table">
+            <thead>
+              <tr>
+                <th>Позиция</th>
+                <th>Параметры / формула</th>
+                <th>Количество</th>
+                <th>Примечание</th>
+              </tr>
+            </thead>
+            <tbody id="estimateBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="foundation-schemes" aria-labelledby="schemes-title">
+        <h2 class="panel__title" id="schemes-title">2D-схемы <span>план и разрез</span></h2>
+        <div class="scheme-grid">
+          <div class="foundation-scheme">
+            <h3 class="foundation-scheme__title">План контура фундамента</h3>
+            <div id="planScheme" class="foundation-svg" aria-label="План контура фундамента"></div>
+            <p class="scheme-legend" id="planLegend">—</p>
+          </div>
+          <div class="foundation-scheme">
+            <h3 class="foundation-scheme__title">Поперечный разрез: подушка, бетон, арматура и ЭППС</h3>
+            <div id="sectionScheme" class="foundation-svg" aria-label="Поперечный разрез фундамента"></div>
+            <p class="scheme-legend" id="sectionLegend">—</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="seo-block" id="foundation-formulas" aria-labelledby="formula-title">
+        <h2 id="formula-title">Формулы и пояснения</h2>
+        <p>
+          Калькулятор считает материалы по геометрическим упрощённым схемам: лента задаётся
+          средней линией контура, плита — замкнутым многоугольником. Перед закупкой проверяйте
+          размеры по проекту и фактическому рельефу участка.
+        </p>
+
+        <h3>Длина контура и объём бетона</h3>
+        <p>
+          Для ленты периметр считается по средней линии контура. В режиме «Пристрой» замыкающая
+          сторона исключается из длины, потому что она примыкает к существующему дому.
+        </p>
+        <span class="formula">V_ленты = L_периметра × B_ленты × H_ленты</span>
+        <span class="formula">V_плиты = S_плиты × H_плиты</span>
+        <span class="formula">V_заказа = V × 1,05</span>
+        <p>
+          Запас +5% учитывает потери при уплотнении, перегрузку растворной смеси и небольшие
+          погрешности котлована. Марки M250 и M300 влияют на класс бетона, но не на объём.
+        </p>
+
+        <h3>Песчано-щебёночная подушка и опалубка</h3>
+        <span class="formula">V_подушки = S_подушки × h_подушки</span>
+        <span class="formula">S_подушки_плиты ≈ S + P_нар × e + e² × Σk</span>
+        <span class="formula">S_опалубки = 2 × L × H для ленты; S = P_нар × H для плиты</span>
+        <p>
+          где <code>e</code> — выступ подушки и нижнего ЭППС за грань, <code>k</code> — угловая
+          добавка контура. Песок и щебень в расчёте принимаются поровну по объёму; плотности
+          1,6 и 1,4 т/м³ используются только для справочной массы.
+        </p>
+
+        <h3>Арматура</h3>
+        <span class="formula">L_продольной = L_периметра × n × 1,05</span>
+        <span class="formula">L_сетки ≈ 2 × S / шаг × число_слоёв × 1,05</span>
+        <span class="formula">N_хлыстов = ceil(L_расчёта / L_хлыста)</span>
+        <span class="formula">m = L_купленного × масса 1 м</span>
+        <p>
+          Для ленты хомуты Ø8 считаются по шагу с добавлением одного хомута на торцы разомкнутого
+          пристроя. Проволока считается как 0,3 м на одну вязку; масса проволоки Ø1,2 мм —
+          0,0089 кг/м.
+        </p>
+
+        <h3>Утепление ЭППС</h3>
+        <span class="formula">N_слоёв = ceil(t_зоны / t_листа)</span>
+        <span class="formula">N_листов = ceil(S_зоны × N_слоёв × k_запаса / S_листа)</span>
+        <span class="formula">k_запаса = 1,05 при обычных углах; 1,10 при участках 45°</span>
+        <span class="formula">V_ЭППС = N_листов × S_листа × t_листа</span>
+        <p>
+          Толщина слоя в каждой зоне задаётся отдельно и округляется до целого числа листов
+          выбранной толщины. Клей-пена считается по площади всех слоёв, дюбели-грибки — только
+          для вертикальной зоны «Наружный цоколь / торец».
+        </p>
+
+        <h3>Ограничения расчёта</h3>
+        <ul>
+          <li>Схема не заменяет конструктивный расчёт фундамента по несущей способности, глубине пучения и грунтовым условиям.</li>
+          <li>Свободный контур должен быть без самопересечений; для дома он замыкается автоматически.</li>
+          <li>Для пристроя линия между последней и первой точкой свободного контура принимается за примыкание к дому.</li>
+          <li>Все результаты справочные и показывают количество материалов, а не проектные решения.</li>
+        </ul>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="../index.html#catalog">Калькуляторы</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/foundation-strip-slab.js"></script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

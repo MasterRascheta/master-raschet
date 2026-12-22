@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расчёт ЛДСП/МДФ и кромки — калькулятор листов и стоимости | МастерРасчёт</title>
+  <meta name="description" content="Онлайн-калькулятор ЛДСП и МДФ: площадь деталей, запас на обрезки, количество листов, длина кромки и стоимость сметы. Пресеты 2800×2070, 2750×1830, 2440×1830, 2500×1250.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/sheet-materials.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>ЛДСП/МДФ и кромка</li>
+      </ol>
+      <h1>Расчёт ЛДСП/МДФ и кромки</h1>
+      <p class="page-head__lead">
+        Укажите размеры деталей, параметры листа и цены. Калькулятор мгновенно посчитает
+        площадь, количество листов, длину кромки и итоговую стоимость с запасом на обрезки.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры листа <span>шаг 1</span></h2>
+
+          <div class="form-grid">
+            <div class="field field--wide">
+              <label for="sheet-preset">Формат листа</label>
+              <select id="sheet-preset">
+                <option value="2800x2070" selected>2800 × 2070 мм</option>
+                <option value="2750x1830">2750 × 1830 мм</option>
+                <option value="2440x1830">2440 × 1830 мм</option>
+                <option value="2500x1250">2500 × 1250 мм</option>
+                <option value="custom">Свой размер</option>
+              </select>
+            </div>
+
+            <div class="form-grid field--wide custom-size" id="custom-size">
+              <div class="field">
+                <label for="sheet-length">Длина листа, мм</label>
+                <input id="sheet-length" type="number" min="1" max="20000" step="1" value="2800" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="sheet-width">Ширина листа, мм</label>
+                <input id="sheet-width" type="number" min="1" max="20000" step="1" value="2070" inputmode="numeric">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="sheet-price">Цена листа, ₽</label>
+              <div class="input-suffix">
+                <input id="sheet-price" type="number" min="0" max="1000000" step="1" value="2500" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="waste-percent">Запас на обрезки, %</label>
+              <div class="input-suffix">
+                <input id="waste-percent" type="number" min="0" max="100" step="1" value="15" inputmode="decimal">
+                <span>%</span>
+              </div>
+              <small>По умолчанию 15 % — на подрезку и дефекты.</small>
+            </div>
+
+            <div class="field">
+              <label for="edge-price">Цена кромки, ₽/м</label>
+              <div class="input-suffix">
+                <input id="edge-price" type="number" min="0" max="100000" step="1" value="80" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edge-waste">Запас на кромку, %</label>
+              <div class="input-suffix">
+                <input id="edge-waste" type="number" min="0" max="100" step="1" value="10" inputmode="decimal">
+                <span>%</span>
+              </div>
+              <small>Учитывается при расчёте длины и стоимости.</small>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Чистая площадь</span>
+              <span class="result__value" id="net-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь с запасом</span>
+              <span class="result__value" id="area-waste">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Листов к покупке</span>
+              <span class="result__value" id="sheets-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Длина кромки
+                <small class="result__note" id="edge-note">с запасом 10 %</small>
+              </span>
+              <span class="result__value" id="edge-length">0,00 м</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общая стоимость</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="usage">
+            <div class="usage__head">
+              <span>Использование листов</span>
+              <strong id="usage-percent">0 %</strong>
+            </div>
+            <div class="usage-bar" role="img" aria-label="Соотношение площади деталей и обрезков">
+              <span class="usage-bar__parts" id="usage-parts"></span>
+              <span class="usage-bar__waste" id="usage-waste"></span>
+            </div>
+            <div class="usage__legend">
+              <span><i class="legend-dot legend-dot--parts"></i> Детали: <b id="usage-parts-value">0,00 м²</b></span>
+              <span><i class="legend-dot legend-dot--waste"></i> Обрезки: <b id="usage-waste-value">0,00 м²</b></span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+          </div>
+          <p class="status" id="save-status" role="status"></p>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="details-title">
+        <h2 class="panel__title" id="details-title">
+          Детали и кромка <span>шаг 2</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Название детали</th>
+                <th class="col-num" scope="col">Длина, мм</th>
+                <th class="col-num" scope="col">Ширина, мм</th>
+                <th class="col-qty" scope="col">Кол-во, шт.</th>
+                <th class="col-edge" scope="col">Кромка по длине</th>
+                <th class="col-edge" scope="col">Кромка по ширине</th>
+                <th class="col-action" scope="col"><span class="visually-hidden">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="details-body"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button" id="add-row">+ Добавить строку</button>
+        </div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          Кромка по длине и ширине — количество кромленных сторон: 0, 1 или 2.
+          Для каждой детали длина кромки = (длина × число длинных сторон + ширина × число коротких сторон) × количество.
+        </p>
+        <p class="result__note" style="margin-top:8px;">💡 Введите чистовые размеры детали. Калькулятор не вычитает толщину кромки из габаритов, считая их финальными.</p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает площадь деталей по их номинальным размерам, добавляет запас на обрезки
+          и округляет количество листов вверх. Кромка считается по периметру кромкуемых сторон,
+          а её стоимость — с отдельным запасом.
+        </p>
+
+        <h3>1. Площадь одной детали</h3>
+        <p>Размеры переводятся из миллиметров в метры, поэтому площадь получается в квадратных метрах.</p>
+        <code class="formula">S детали = (Длина, мм × Ширина, мм) / 1 000 000</code>
+
+        <h3>2. Чистая площадь всех деталей</h3>
+        <code class="formula">S чистая = Σ (S детали × Количество)</code>
+
+        <h3>3. Площадь с запасом на обрезки</h3>
+        <p>Запас по умолчанию — 15 %. Он покрывает подрезку, сколы и ошибки раскроя.</p>
+        <code class="formula">S с запасом = S чистая × (1 + Запас, % / 100)</code>
+
+        <h3>4. Количество целых листов</h3>
+        <p>Площадь одного листа зависит от выбранного формата. Результат всегда округляется вверх.</p>
+        <code class="formula">S листа = Длина листа × Ширина листа / 1 000 000</code>
+        <code class="formula">Листы = ⌈ S с запасом / S листа ⌉</code>
+
+        <h3>5. Длина кромки</h3>
+        <p>
+          Для каждой строки учитывается количество кромленных сторон: по длине и по ширине.
+          Значение 2 означает, что кромка идёт по обеим сторонам.
+        </p>
+        <code class="formula">L кромки = Σ ((Длина × n длины + Ширина × n ширины) × Количество) / 1000</code>
+        <code class="formula">L с запасом = L кромки × (1 + Запас кромки, % / 100)</code>
+
+        <h3>6. Итоговая стоимость</h3>
+        <code class="formula">Стоимость = Листы × Цена листа + L с запасом × Цена кромки за метр</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт не строит карту раскроя и не учитывает направление текстуры или рисунка.</li>
+          <li>Для сложных деталей и больших объёмов лучше добавить технологический запас 10–20 %.</li>
+          <li>Цены и размеры можно менять — итог пересчитывается мгновенно.</li>
+          <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="sheet-materials.html">ЛДСП и кромка</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="row-template">
+    <tr class="detail-row">
+      <td><input type="text" class="detail-name" value="" placeholder="Например, боковина" maxlength="80" aria-label="Название детали"></td>
+      <td><input type="number" class="detail-length" min="1" max="20000" step="1" value="800" inputmode="numeric" aria-label="Длина детали, мм"></td>
+      <td><input type="number" class="detail-width" min="1" max="20000" step="1" value="400" inputmode="numeric" aria-label="Ширина детали, мм"></td>
+      <td><input type="number" class="detail-qty" min="1" max="1000" step="1" value="1" inputmode="numeric" aria-label="Количество деталей"></td>
+      <td>
+        <select class="detail-edge-length" aria-label="Кромка по длине">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select>
+      </td>
+      <td>
+        <select class="detail-edge-width" aria-label="Кромка по ширине">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select>
+      </td>
+      <td><button class="btn-remove" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>
+    </tr>
+  </template>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

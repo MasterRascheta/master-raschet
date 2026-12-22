@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Погонаж и стоимость — калькулятор погонных метров и хлыстов | МастерРасчёт</title>
+  <meta name="description" content="Универсальный калькулятор погонных метров: профиль, багет, штапик, карниз, рейка и плинтус. Отрезки или общий метраж, длина хлыста, запас, количество хлыстов, остаток и стоимость.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/linear-meters.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Погонаж и стоимость</li>
+      </ol>
+      <h1>Погонаж и стоимость</h1>
+      <p class="page-head__lead">
+        Универсальный расчёт погонных метров для мебельных профилей, багета, штапика, карнизов,
+        рейки и плинтусов. Считайте по отрезкам или общему метражу, добавляйте запас и получайте
+        количество целых хлыстов с остатком и стоимостью.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры погонажа <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Способ задания метража</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Способ задания метража">
+                <label class="mode-switch__option is-active" data-mode-option="segments">
+                  <input type="radio" name="mode" value="segments" checked>
+                  <span>По размерам отрезков</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="total">
+                  <input type="radio" name="mode" value="total">
+                  <span>По общему метражу (м.п.)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field field--wide" id="total-block" hidden>
+              <label for="total-meters">Общий метраж, м.п.</label>
+              <div class="input-suffix">
+                <input id="total-meters" type="number" min="0" max="100000" step="0.01" value="12" inputmode="decimal">
+                <span>м.п.</span>
+              </div>
+            </div>
+
+            <div class="field field--wide">
+              <label for="stick-length">Стандартная длина хлыста / планки</label>
+              <select id="stick-length">
+                <option value="2000">2000 мм (2,0 м)</option>
+                <option value="2400" selected>2400 мм (2,4 м)</option>
+                <option value="2700">2700 мм (2,7 м)</option>
+                <option value="3000">3000 мм (3,0 м)</option>
+                <option value="custom">Свой размер</option>
+              </select>
+            </div>
+
+            <div class="field" id="custom-stick-field" hidden>
+              <label for="custom-stick">Своя длина хлыста, мм</label>
+              <input id="custom-stick" type="number" min="100" max="20000" step="10" value="2400" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="waste-percent">Запас на подрезку и углы, %</label>
+              <div class="input-suffix">
+                <input id="waste-percent" type="number" min="0" max="100" step="1" value="10" inputmode="decimal">
+                <span>%</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="price-meter">Цена за 1 погонный метр, ₽</label>
+              <div class="input-suffix">
+                <input id="price-meter" type="number" min="0" max="1000000" step="0.01" value="250" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="price-stick">Цена за 1 хлыст, ₽</label>
+              <div class="input-suffix">
+                <input id="price-stick" type="number" min="0" max="1000000" step="0.01" value="600" inputmode="decimal">
+                <span>₽</span>
+              </div>
+              <small>Цены за метр и за хлыст пересчитываются друг из друга.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Чистый метраж</span>
+              <span class="result__value" id="net-meters">0,00 м.п.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Метраж с запасом
+                <small class="result__note" id="waste-note">на подрезку и углы</small>
+              </span>
+              <span class="result__value" id="waste-meters">0,00 м.п.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Хлыстов к покупке
+                <small class="result__note" id="sticks-note">хлыст 2,40 м</small>
+              </span>
+              <span class="result__value" id="sticks-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Остаток после покупки</span>
+              <span class="result__value" id="remainder-meters">0,00 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Цена хлыста</span>
+              <span class="result__value" id="price-stick-value">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общая стоимость</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+          </div>
+          <p class="status" id="save-status" role="status"></p>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" id="segments-block" aria-labelledby="rows-title">
+        <h2 class="panel__title" id="rows-title">
+          Отрезки погонажа <span>шаг 2</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table linear-table">
+            <thead>
+              <tr>
+                <th class="col-num" scope="col">Длина отрезка, мм</th>
+                <th class="col-qty" scope="col">Кол-во, шт.</th>
+                <th class="col-action" scope="col"><span class="visually-hidden">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows-body"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button" id="add-row">+ Добавить отрезок</button>
+        </div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          Указывайте длину каждого отрезка в миллиметрах и количество повторений. Итог
+          переводится в погонные метры автоматически.
+        </p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор суммирует длины отрезков или берёт общий метраж, добавляет запас на подрезку
+          и углы, затем делит результат на длину хлыста и округляет вверх. Остаток показывает,
+          сколько материала останется после покупки целых хлыстов.
+        </p>
+
+        <h3>1. Чистый метраж</h3>
+        <code class="formula">L чистая = Σ (Длина отрезка, мм × Кол-во) / 1000</code>
+        <p>В режиме общего метража значение вводится напрямую.</p>
+
+        <h3>2. Метраж с запасом</h3>
+        <code class="formula">L с запасом = L чистая × (1 + Запас, % / 100)</code>
+
+        <h3>3. Количество целых хлыстов</h3>
+        <code class="formula">Хлысты = ⌈ L с запасом / Длина хлыста, м ⌉</code>
+
+        <h3>4. Остаток</h3>
+        <code class="formula">Остаток = Хлысты × Длина хлыста − L с запасом</code>
+
+        <h3>5. Цена и стоимость</h3>
+        <p>
+          Цена за метр и цена за хлыст связаны через длину хлыста. Меняете одно поле — второе
+          пересчитывается автоматически.
+        </p>
+        <code class="formula">Цена хлыста = Цена метра × Длина хлыста, м</code>
+        <code class="formula">Стоимость = Хлысты × Цена хлыста</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Запас 10 % покрывает подрезку и запил под углом; для сложных углов берите 15–20 %.</li>
+          <li>Количество хлыстов всегда целое: остаток можно использовать на короткие элементы.</li>
+          <li>Для багета и карниза учитывайте рисунок и направление стыков.</li>
+          <li>Проверьте фактическую длину хлыста в магазине — она может отличаться от стандарта.</li>
+          <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="linear-meters.html">Погонаж и стоимость</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="row-template">
+    <tr class="detail-row">
+      <td><input type="number" class="cut-length" min="1" max="20000" step="1" value="2400" inputmode="numeric" aria-label="Длина отрезка, мм"></td>
+      <td><input type="number" class="cut-qty" min="1" max="1000" step="1" value="1" inputmode="numeric" aria-label="Количество отрезков"></td>
+      <td><button class="btn-remove" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>
+    </tr>
+  </template>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

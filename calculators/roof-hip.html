@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор вальмовой, шатровой и полувальмовой крыши: площадь четырёх скатов, длина рядовых и диагональных стропил, конёк и рёбра, листы покрытия с повышенной обрезкой, коньково-рёберные планки и мембрана.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор вальмовой и шатровой крыши — площадь, стропила, рёбра | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/roof-hip.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#roof-facade">Кровля и фасады</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#roof-facade">Кровля и фасады</a></li>
+        <li>Вальмовая и шатровая крыша</li>
+      </ol>
+      <h1>Калькулятор вальмовой (четырёхскатной) и шатровой крыши</h1>
+      <p class="page-head__lead">
+        Выберите тип крыши, задайте размеры дома, высоту или угол ската. Калькулятор посчитает
+        площадь всех скатов, длину рядовых и диагональных стропил, конёк и рёбра, количество
+        покрытия с повышенной обрезкой на диагоналях, планки и мембрану.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры крыши <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <label for="roof-type">Тип крыши</label>
+              <select id="roof-type">
+                <option value="hip" selected>Классическая вальмовая (2 трапеции + 2 вальмы)</option>
+                <option value="pyramid">Шатровая (4 треугольника в одной точке)</option>
+                <option value="half">Полувальмовая (голландская / датская)</option>
+              </select>
+              <small>Для шатровой крыши дом принимается квадратным, длина конька равна нулю.</small>
+            </div>
+
+            <div class="field">
+              <label for="house-length">Длина дома, м</label>
+              <div class="input-suffix">
+                <input id="house-length" type="number" min="2" max="100" step="0.1" value="10" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Длина по карнизу вдоль конька.</small>
+            </div>
+
+            <div class="field">
+              <label for="house-width">Ширина дома, м</label>
+              <div class="input-suffix">
+                <input id="house-width" type="number" min="2" max="50" step="0.1" value="8" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Ширина от стены до стены.</small>
+            </div>
+
+            <div class="field">
+              <label for="ridge-mode">Задавать подъём конька</label>
+              <select id="ridge-mode">
+                <option value="height" selected>Высотой, м</option>
+                <option value="angle">Углом наклона, °</option>
+              </select>
+              <small>Высота конька или угол ската к горизонту.</small>
+            </div>
+
+            <div class="field" id="ridge-height-field">
+              <label for="ridge-height">Высота подъёма конька, м</label>
+              <div class="input-suffix">
+                <input id="ridge-height" type="number" min="0.1" max="20" step="0.1" value="2.5" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От уровня карниза до конька.</small>
+            </div>
+
+            <div class="field" id="angle-field" hidden>
+              <label for="roof-angle">Угол наклона ската, °</label>
+              <div class="input-suffix">
+                <input id="roof-angle" type="number" min="5" max="80" step="1" value="35" inputmode="numeric">
+                <span>°</span>
+              </div>
+              <small>Угол рядового ската к горизонту.</small>
+            </div>
+
+            <div class="field">
+              <label for="ridge-length">Длина конька, м</label>
+              <div class="input-suffix">
+                <input id="ridge-length" type="number" min="0" max="100" step="0.1" value="0" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>0 — авторасчёт для вальмовой (L − W).</small>
+            </div>
+
+            <div class="field">
+              <label for="eaves-overhang">Карнизный свес, см</label>
+              <div class="input-suffix">
+                <input id="eaves-overhang" type="number" min="0" max="150" step="5" value="50" inputmode="numeric">
+                <span>см</span>
+              </div>
+              <small>Вынос ската за стену по всему периметру.</small>
+            </div>
+
+            <div class="field">
+              <label for="coverage-type">Тип покрытия</label>
+              <select id="coverage-type">
+                <option value="metal" selected>Металлочерепица</option>
+                <option value="profile">Профнастил</option>
+                <option value="flexible">Гибкая черепица</option>
+              </select>
+              <small>Для гибкой черепицы материал считается упаковками.</small>
+            </div>
+
+            <div class="field">
+              <label for="unit-area">Полезная площадь листа / упаковки, м²</label>
+              <div class="input-suffix">
+                <input id="unit-area" type="number" min="0.1" max="20" step="0.01" value="1.9" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Для гибкой черепицы — около 3 м² на упаковку.</small>
+            </div>
+
+            <div class="field">
+              <label for="reserve-percent">Запас на диагональную подрезку, %</label>
+              <div class="input-suffix">
+                <input id="reserve-percent" type="number" min="0" max="40" step="1" value="16" inputmode="numeric">
+                <span>%</span>
+              </div>
+              <small>На вальмах много косых резов — обычно 15–18 %.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по крыше <span>с запасом на косые резы</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result result--total">
+              <span class="result__label">Общая площадь всех скатов</span>
+              <span class="result__value" id="total-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Рядовые стропила</span>
+              <span class="result__value" id="row-rafter">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Диагональные (накосные) стропила</span>
+              <span class="result__value" id="hip-rafter">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Длина конька</span>
+              <span class="result__value" id="ridge-length-out">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Все 4 ребра вальмы</span>
+              <span class="result__value" id="ribs-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label" id="coverage-label">Количество листов</span>
+              <span class="result__value" id="coverage-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Коньково-рёберные планки</span>
+              <span class="result__value" id="planks-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Аэроэлемент конька / хребта</span>
+              <span class="result__value" id="aero-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь мембраны</span>
+              <span class="result__value" id="membrane-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Метраж обрешётки</span>
+              <span class="result__value" id="battens-length">0 м</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="hip-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Расчёт материалов <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="hip-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Площадь скатов с запасом</td>
+                <td id="hip-foot-total">0 м²</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Диагональные стропила (накосные) длиннее рядовых — на вальмах и шатрах именно они задают рёбра крыши.</p>
+          <p>Запас на подрезку повышен: на диагональных скатах много косых резов, особенно у ендов и рёбер.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет геометрию скатов по высоте конька или углу, считает площадь
+          всех скатов, длину рядовых и диагональных стропил, планки и сопутствующие материалы.
+        </p>
+
+        <h3>1. Подъём конька</h3>
+        <code class="formula">Высота: h = задаётся напрямую</code>
+        <code class="formula">Угол: h = (Ширина / 2) × tg α</code>
+
+        <h3>2. Стропила</h3>
+        <code class="formula">Рядовое стропило = √((Ширина / 2 + свес)² + h²)</code>
+        <code class="formula">Накосное стропило = √(2 × (Ширина / 2 + свес)² + h²)</code>
+
+        <h3>3. Площадь скатов</h3>
+        <p>Вальмовая: две трапеции по длинным сторонам и две треугольные вальмы по торцам.</p>
+        <code class="formula">Трапеция = ½ × (Конёк + Карниз) × Наклон</code>
+        <code class="formula">Вальма = ½ × Торец × Наклон</code>
+        <p>Шатровая: четыре равных треугольника, сходящихся в одной точке.</p>
+
+        <h3>4. Покрытие и планки</h3>
+        <code class="formula">Покрытие = ⌈ S × (1 + запас / 100) / S листа ⌉</code>
+        <code class="formula">Коньково-рёберные планки = Конёк + 4 × Накосное стропило</code>
+
+        <h3>5. Мембрана и обрешётка</h3>
+        <code class="formula">Мембрана = S × 1,15</code>
+        <code class="formula">Обрешётка ≈ S × 3,0 п.м.</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: раскрой на вальмах зависит от схемы укладки и углов.</li>
+          <li>Для шатровой крыши длина и ширина должны быть равны.</li>
+          <li>Диагональные стропила сращивают или усиливают — учитывайте материал.</li>
+          <li>Запас 15–18 % заложен на косые резы у рёбер и ендов.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-hip.html">Вальмовая</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="rafters-truss.html">Стропила</a> · <a href="gutters-drainage.html">Водосток</a> · <a href="siding-facade.html">Сайдинг</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

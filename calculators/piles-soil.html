@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор свайного фундамента по грунту и лаг пола: сетка винтовых, забивных ЖБ и ТИСЭ свай по глубине промерзания региона, нагрузка с снегом, длина свай, объём пескобетона и пиломатериал обвязки и лаг.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор свайного фундамента по грунту и лаг пола | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/piles-soil.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#frame-house">Каркасный дом</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#frame-house">Каркасный дом и фундамент</a></li>
+        <li>Свайный фундамент</li>
+      </ol>
+      <h1>Калькулятор свайного фундамента по грунту и лаг пола</h1>
+      <p class="page-head__lead">
+        Выберите город — калькулятор подставит глубину промерзания и снеговую нагрузку.
+        Укажите грунт, тип свай и габариты дома: расчёт покажет сетку свай, несущую способность,
+        длину ствола, объём пескобетона и пиломатериал обвязки, лаг, лобовых досок и бриджингов.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Регион и грунт <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <label for="region-select">Город</label>
+              <select id="region-select">
+                <optgroup label="Смоленская область">
+                  <option value="smolensk" data-depth="1.35" data-snow="180" selected>Смоленск</option>
+                  <option value="vyazma" data-depth="1.40" data-snow="180">Вязьма</option>
+                  <option value="roslavl" data-depth="1.30" data-snow="180">Рославль</option>
+                  <option value="desnogorsk" data-depth="1.30" data-snow="180">Десногорск</option>
+                  <option value="yartsevo" data-depth="1.35" data-snow="180">Ярцево</option>
+                </optgroup>
+                <optgroup label="Москва и Московская область">
+                  <option value="moscow" data-depth="1.40" data-snow="180">Москва</option>
+                  <option value="podolsk" data-depth="1.35" data-snow="180">Подольск</option>
+                  <option value="himki" data-depth="1.40" data-snow="180">Химки</option>
+                  <option value="mytishchi" data-depth="1.40" data-snow="180">Мытищи</option>
+                  <option value="serpuhov" data-depth="1.35" data-snow="180">Серпухов</option>
+                  <option value="kolomna" data-depth="1.40" data-snow="180">Коломна</option>
+                </optgroup>
+                <optgroup label="Тульская область">
+                  <option value="tula" data-depth="1.30" data-snow="180">Тула</option>
+                  <option value="novomoskovsk" data-depth="1.30" data-snow="180">Новомосковск</option>
+                  <option value="aleksin" data-depth="1.30" data-snow="180">Алексин</option>
+                  <option value="shchekino" data-depth="1.30" data-snow="180">Щёкино</option>
+                  <option value="yefremov" data-depth="1.25" data-snow="180">Ефремов</option>
+                </optgroup>
+                <optgroup label="Воронежская область">
+                  <option value="voronezh" data-depth="1.20" data-snow="180">Воронеж</option>
+                  <option value="borisoglebsk" data-depth="1.25" data-snow="180">Борисоглебск</option>
+                  <option value="rossosh" data-depth="1.10" data-snow="120">Россошь</option>
+                  <option value="liski" data-depth="1.15" data-snow="180">Лиски</option>
+                </optgroup>
+                <optgroup label="Ростовская область">
+                  <option value="rostov" data-depth="0.85" data-snow="120">Ростов-на-Дону</option>
+                  <option value="taganrog" data-depth="0.80" data-snow="120">Таганрог</option>
+                  <option value="shakhty" data-depth="0.90" data-snow="120">Шахты</option>
+                  <option value="volgodonsk" data-depth="0.95" data-snow="120">Волгодонск</option>
+                  <option value="kamensk" data-depth="0.95" data-snow="120">Каменск-Шахтинский</option>
+                </optgroup>
+                <option value="custom">Свой город (ввести вручную)</option>
+              </select>
+              <small>При выборе города глубина промерзания и снег подставляются автоматически; поля остаются открытыми для ручного редактирования.</small>
+            </div>
+
+            <div class="field">
+              <label for="frost-depth">Глубина промерзания, м</label>
+              <div class="input-suffix">
+                <input id="frost-depth" type="number" min="0.5" max="3" step="0.05" value="1.35" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Базовая глубина по глине и суглинку для выбранного города.</small>
+            </div>
+
+            <div class="field">
+              <label for="snow-load">Снеговая нагрузка, кг/м²</label>
+              <div class="input-suffix">
+                <input id="snow-load" type="number" min="80" max="320" step="10" value="180" inputmode="numeric">
+                <span>кг/м²</span>
+              </div>
+              <small>Нормативная снеговая нагрузка для региона.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="soil-type">Тип грунта</label>
+              <select id="soil-type">
+                <option value="clay" selected>Глина / тугопластичный суглинок (множитель 1,00)</option>
+                <option value="loam">Супесь / мелкий песок (множитель 1,21)</option>
+                <option value="sand">Крупный / средний песок (множитель 1,29)</option>
+                <option value="peat">Торфяник / слабый грунт (множитель 1,00 + толщина слабого слоя)</option>
+              </select>
+              <small>Множитель увеличивает расчётную глубину промерзания по виду грунта.</small>
+            </div>
+
+            <div class="field field--wide" id="weak-layer-field" hidden>
+              <label for="weak-layer-th">Толщина слабого слоя, м</label>
+              <div class="input-suffix">
+                <input id="weak-layer-th" type="number" min="0.5" max="5" step="0.1" value="1.5" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Свая должна пройти торф или насыпной грунт до плотного слоя: эта толщина добавляется к заглублению.</small>
+            </div>
+
+            <div class="field">
+              <label for="plinth-height">Высота цоколя над землёй, м</label>
+              <div class="input-suffix">
+                <input id="plinth-height" type="number" min="0.2" max="2" step="0.05" value="0.5" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Отметка верха сваи от уровня земли до низа обвязки.</small>
+            </div>
+
+            <div class="field">
+              <label for="embed-reserve">Запас заглубления, м</label>
+              <div class="input-suffix">
+                <input id="embed-reserve" type="number" min="0.1" max="1" step="0.05" value="0.25" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Запас ниже расчётной глубины промерзания до держашего слоя.</small>
+            </div>
+
+            <h2 class="panel__title" id="house-title">Постройка и сваи <span>шаг 2</span></h2>
+
+            <div class="field field--wide">
+              <span class="field__label">Режим постройки</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Режим постройки">
+                <label class="mode-switch__option is-active" data-mode-option="house">
+                  <input type="radio" name="pile-mode" value="house" checked>
+                  <span>Отдельный дом</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="extension">
+                  <input type="radio" name="pile-mode" value="extension">
+                  <span>Пристрой к дому</span>
+                </label>
+              </div>
+              <small>Для пристроя первый ряд свай отступает на 0,5 м от фундамента основного дома.</small>
+            </div>
+
+            <div class="field field--wide" id="joist-support-field" hidden>
+              <span class="field__label">Опора края лаг у дома</span>
+              <div class="mode-switch mode-switch--three" role="radiogroup" aria-label="Опора края лаг">
+                <label class="mode-switch__option is-active" data-support-option="sill">
+                  <input type="radio" name="joist-support" value="sill" checked>
+                  <span>На опорную доску стены дома</span>
+                </label>
+                <label class="mode-switch__option" data-support-option="cantilever">
+                  <input type="radio" name="joist-support" value="cantilever">
+                  <span>Консольный вынос 0,3 м</span>
+                </label>
+              </div>
+              <small>При консольном выносе к длине каждой лаги добавляется 0,3 м свеса за последнюю сваю.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="base-shape">Форма основания</label>
+              <select id="base-shape">
+                <option value="rect" selected>Прямоугольник</option>
+                <option value="l">Г-образная</option>
+                <option value="u">П-образная</option>
+                <option value="free">Свободный контур по участкам</option>
+              </select>
+              <small>Для Г- и П-образной формы задаётся глубина крыла; для свободного контура участки добавляются кнопкой и замыкаются автоматически.</small>
+            </div>
+
+            <div class="field" id="wing-length-field" hidden>
+              <label for="wing-length">Глубина крыла, м</label>
+              <div class="input-suffix">
+                <input id="wing-length" type="number" min="1" max="15" step="0.1" value="3" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Г-образная форма: крыло по длине; П-образная: два крыла по длине с обеих сторон.</small>
+            </div>
+
+            <div class="field field--wide" id="free-contour-field" hidden>
+              <span class="field__label">Свободный контур по участкам стен</span>
+              <div class="field__controls">
+                <select id="segment-angle" aria-label="Направление участка">
+                  <option value="90" selected>90° (прямой угол)</option>
+                  <option value="45">45° (эркер)</option>
+                </select>
+                <div class="input-suffix">
+                  <input id="segment-length" type="number" min="0.5" max="30" step="0.1" value="2" inputmode="decimal">
+                  <span>м</span>
+                </div>
+                <button class="btn" type="button" id="add-segment">+ Участок стены</button>
+              </div>
+              <small>Участки добавляются подряд под углами 90° или 45°; контур замыкается автоматически от конца к началу.</small>
+              <ul class="segment-list" id="segment-list"></ul>
+            </div>
+
+            <div class="field field--wide" id="attach-wall-field" hidden>
+              <label class="mode-switch__option">
+                <input type="checkbox" id="attach-wall">
+                <span>Отметить стену примыкания к дому (режим пристроя)</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="house-length">Длина, м</label>
+              <div class="input-suffix">
+                <input id="house-length" type="number" min="2" max="30" step="0.1" value="9" inputmode="decimal">
+                <span>м</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="house-width">Ширина, м</label>
+              <div class="input-suffix">
+                <input id="house-width" type="number" min="2" max="30" step="0.1" value="6" inputmode="decimal">
+                <span>м</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="house-floors">Этажность</label>
+              <select id="house-floors">
+                <option value="1" selected>1 этаж</option>
+                <option value="2">2 этажа</option>
+                <option value="3">3 этажа</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="live-load">Полезная нагрузка на пол, кг/м²</label>
+              <div class="input-suffix">
+                <input id="live-load" type="number" min="50" max="500" step="10" value="150" inputmode="numeric">
+                <span>кг/м²</span>
+              </div>
+              <small>Мебель и люди; собственная масса каркаса учтена отдельно — 100 кг/м² на этаж.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="pile-type">Тип свай</label>
+              <select id="pile-type">
+                <option value="screw89" selected>Винтовая Ø89 мм</option>
+                <option value="screw108">Винтовая Ø108 мм</option>
+                <option value="screw133">Винтовая Ø133 мм</option>
+                <option value="zb150">Забивная ЖБ 150×150 мм</option>
+                <option value="zb200">Забивная ЖБ 200×200 мм</option>
+                <option value="tise">Буронабивная ТИСЭ (расширение 600 мм)</option>
+              </select>
+              <small>Несущая способность одной сваи зависит от типа и грунта.</small>
+            </div>
+
+            <div class="field">
+              <label for="pile-step">Макс. шаг свай по осям, м</label>
+              <div class="input-suffix">
+                <input id="pile-step" type="number" min="1" max="3.5" step="0.1" value="2.2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Ограничивает пролёт обвязки и лаг между сваями.</small>
+            </div>
+
+            <h2 class="panel__title" id="timber-title">Обвязка и лаги пола <span>шаг 3</span></h2>
+
+            <div class="field field--wide">
+              <label for="sill-section">Сечение обвязки (ростверк)</label>
+              <select id="sill-section">
+                <option value="pack45" selected>Пакет из 3 досок 45×195 мм</option>
+                <option value="pack50">Пакет из 3 досок 50×200 мм</option>
+                <option value="beam150">Брус 150×150 мм</option>
+                <option value="beam200">Брус 150×200 мм</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="joist-section">Сечение лаг пола</label>
+              <select id="joist-section">
+                <option value="45x150">45×150 мм</option>
+                <option value="45x195" selected>45×195 мм</option>
+                <option value="45x245">45×245 мм</option>
+                <option value="50x200">50×200 мм</option>
+                <option value="50x250">50×250 мм</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="joist-direction">Направление укладки лаг</label>
+              <select id="joist-direction">
+                <option value="width" selected>Поперёк (по короткому пролёту) — лаги поперёк ширины</option>
+                <option value="length">Вдоль (лаги вдоль длины)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="insulation-gap">Просвет под утеплитель, мм</label>
+              <div class="input-suffix">
+                <input id="insulation-gap" type="number" min="300" max="700" step="10" value="590" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Шаг лаг = просвет + ширина доски лаги.</small>
+            </div>
+
+            <div class="field">
+              <label for="bridge-step">Шаг бриджингов, м</label>
+              <div class="input-suffix">
+                <input id="bridge-step" type="number" min="1" max="4" step="0.1" value="2.2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Перемычки между лагами против раскачивания.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по фундаменту <span>и пиломатериал</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result result--total">
+              <span class="result__label">Суммарная нагрузка с снегом</span>
+              <span class="result__value" id="total-load">0 т</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Несущая способность 1 сваи</span>
+              <span class="result__value" id="pile-capacity">0 т</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Сетка свай</span>
+              <span class="result__value" id="pile-grid">0 × 0</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Итоговое количество свай</span>
+              <span class="result__value" id="pile-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Длина ствола сваи</span>
+              <span class="result__value" id="pile-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Пескобетон М300 на сваи</span>
+              <span class="result__value" id="concrete-volume">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Досок и бруса 6 м всего</span>
+              <span class="result__value" id="lumber-sticks">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Пиломатериал всего</span>
+              <span class="result__value" id="lumber-volume">0 м³</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="grid-warning-box" hidden>
+            <p id="grid-warning-text"></p>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="piles-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel" aria-labelledby="scheme-title">
+        <h2 class="panel__title" id="scheme-title">2D-схема свайного поля и раскладки лаг <span>в реальном времени</span></h2>
+
+        <div class="scheme" id="piles-scheme">
+          <svg id="piles-svg" class="scheme-svg" viewBox="0 0 640 440" role="img"
+               aria-label="Схема свайного поля, обвязки и раскладки лаг пола"></svg>
+          <p class="scheme__caption" id="piles-scheme-caption">
+            Схема обновляется по введённым размерам: контур основания, сетка свай, обвязка и лаги пола.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Пиломатериал по элементам <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Элемент</th>
+                <th class="col-note" scope="col">Сечение и расчёт</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="piles-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого пиломатериала (доски и брус 6 м)</td>
+                <td id="piles-foot-total">0 м³</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Количество 6-метровых хлыстов считается по общей длине каждого элемента; объём — по сечению и длине.</p>
+          <p>Расчёт ориентировочный: перед закупкой выполните пробное завинчивание свай или закажите геологию участка.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет глубину заделки сваи по промерзанию и грунту, считает нагрузку
+          от дома со снегом, расставляет сетку свай по максимальному шагу и собирает
+          пиломатериал обвязки, лаг, лобовых досок и бриджингов.
+        </p>
+
+        <h3>1. Глубина промерзания и длина сваи</h3>
+        <code class="formula">H промерзания = Базовая глубина города × Множитель грунта</code>
+        <code class="formula">Заглубление = H промерзания + Запас + Толщина слабого слоя (торфяник)</code>
+        <code class="formula">Длина сваи = Заглубление + Высота цоколя</code>
+        <p>
+          Множители грунтов: глина и тугопластичный суглинок — 1,00; супесь и мелкий песок — 1,21;
+          крупный и средний песок — 1,29; торфяник — 1,00, но свая проходит слабый слой
+          до плотного грунта. Длина округляется вверх до 0,5 м — стандартной длины стенок свай.
+        </p>
+
+        <h3>2. Нагрузка и количество свай</h3>
+        <code class="formula">Постоянная = (Полезная + 100 кг/м²) × Площадь × Этажность</code>
+        <code class="formula">Снег = Снеговая нагрузка × Площадь</code>
+        <code class="formula">Ряды = ⌈ Длина / Шаг ⌉ + 1; Свая в ряду = ⌈ Ширина / Шаг ⌉ + 1</code>
+        <code class="formula">Нсвай = max(Сетка по шагу, ⌈ Нагрузка / Несущая способность ⌉)</code>
+        <p>
+          Несущая способность одной сваи принимается по типу свай и грунту с запасом
+          на безопасность. Если нагрузка превышает возможности сетки по шагу,
+          калькулятор покажет предупреждение и увеличенное количество свай.
+        </p>
+
+        <h3>3. Пескобетон М300</h3>
+        <code class="formula">V = π × d² / 4 × Длина сваи × Количество × 1,05</code>
+        <p>Объём считается только для винтовых свай: полость трубы заполняется пескобетоном М300 с запасом 5 %.</p>
+
+        <h3>4. Пиломатериал</h3>
+        <code class="formula">Шаг лаг = Просвет под утеплитель + Ширина лаги</code>
+        <code class="formula">Лаги = ⌈ Пролётная сторона / Шаг ⌉ + 1</code>
+        <code class="formula">Обвязка = Периметр; Лобовые доски = 2 ряда × Периметр</code>
+        <code class="formula">Бриджинги = Ряды × (Лаги − 1), длина перемычки = шаг лаг</code>
+        <code class="formula">Хлысты 6 м = ⌈ Длина элемента / 6 ⌉; V = Длина × Сечение</code>
+        <p>
+          Для пристроя периметр считается по трём стенам, первый ряд свай отступает на 0,5 м
+          от фундамента дома, а при консольном выносе к длине каждой лаги добавляется 0,3 м.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт ориентировочный: перед закупкой требуется пробное завинчивание свай или геология участка.</li>
+          <li>Пролёт лаг сравнивается с нормой для выбранного сечения при нагрузке 150 кг/м²; при превышении показывается предупреждение.</li>
+          <li>Снег принимается по площади перекрытия; для пологой кровли и снеговых мешков добавляйте запас.</li>
+          <li>Обвязка, лаги, лобовые доски и бриджинги считаются без запаса на подрезку — добавляйте 5–10 % по факту раскроя.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="extension-house-bom.html">Ведомость материалов</a> · <a href="rafters-truss.html">Стропила</a> · <a href="timber-volume.html">Кубатура</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

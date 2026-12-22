@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор двускатной и односкатной кровли: длина стропильной ноги, площадь скатов, количество листов или упаковок покрытия с запасом 10 %, конёк, карнизные и ветровые планки, мембрана и обрешётка.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор двускатной и односкатной кровли — листы, площадь, обрешётка | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/roof-gable.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#roof-facade">Кровля и фасады</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#roof-facade">Кровля и фасады</a></li>
+        <li>Двускатная и односкатная кровля</li>
+      </ol>
+      <h1>Калькулятор двускатной и односкатной кровли</h1>
+      <p class="page-head__lead">
+        Укажите тип крыши, размеры дома, угол ската, свесы и тип покрытия.
+        Калькулятор посчитает длину стропильной ноги, площадь скатов, количество листов
+        или упаковок с запасом 10 %, метраж планок, мембраны и обрешётки.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры кровли <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="roof-type">Тип крыши</label>
+              <select id="roof-type">
+                <option value="gable" selected>Двускатная</option>
+                <option value="single">Односкатная</option>
+              </select>
+              <small>Двускатная — два ската, односкатная — один.</small>
+            </div>
+
+            <div class="field field--wide">
+              <small>Нужен расчёт сложной крыши? → <a href="roof-hip.html">Вальмовая / шатровая</a> или <a href="roof-mansard.html">Мансардная (ломаная)</a>.</small>
+            </div>
+
+            <div class="field">
+              <label for="house-length">Длина дома, м</label>
+              <div class="input-suffix">
+                <input id="house-length" type="number" min="2" max="100" step="0.1" value="10" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Длина по карнизу вдоль конька.</small>
+            </div>
+
+            <div class="field">
+              <label for="house-width">Ширина дома, м</label>
+              <div class="input-suffix">
+                <input id="house-width" type="number" min="2" max="50" step="0.1" value="8" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Ширина от стены до стены.</small>
+            </div>
+
+            <div class="field">
+              <label for="roof-angle">Угол наклона ската, °</label>
+              <div class="input-suffix">
+                <input id="roof-angle" type="number" min="5" max="70" step="1" value="30" inputmode="numeric">
+                <span>°</span>
+              </div>
+              <small>Высота конька рассчитывается автоматически.</small>
+            </div>
+
+            <div class="field">
+              <label for="eaves-overhang">Карнизный свес, см</label>
+              <div class="input-suffix">
+                <input id="eaves-overhang" type="number" min="0" max="150" step="5" value="50" inputmode="numeric">
+                <span>см</span>
+              </div>
+              <small>Вынос ската за стену по карнизу.</small>
+            </div>
+
+            <div class="field">
+              <label for="gable-overhang">Фронтонный свес, см</label>
+              <div class="input-suffix">
+                <input id="gable-overhang" type="number" min="0" max="150" step="5" value="40" inputmode="numeric">
+                <span>см</span>
+              </div>
+              <small>Вынос ската за фронтонную стену.</small>
+            </div>
+
+            <div class="field">
+              <label for="coverage-type">Тип кровельного покрытия</label>
+              <select id="coverage-type">
+                <option value="metal" selected>Металлочерепица</option>
+                <option value="profile">Профнастил</option>
+                <option value="flexible">Гибкая черепица</option>
+              </select>
+              <small>Для гибкой черепицы листы заменяются упаковками.</small>
+            </div>
+
+            <div class="field">
+              <label for="sheet-width">Полезная ширина листа, мм</label>
+              <div class="input-suffix">
+                <input id="sheet-width" type="number" min="300" max="2000" step="10" value="1100" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Ширина с учётом профиля, без нахлёста.</small>
+            </div>
+
+            <div class="field">
+              <label for="sheet-overlap">Нахлёст листа, мм</label>
+              <div class="input-suffix">
+                <input id="sheet-overlap" type="number" min="0" max="300" step="5" value="80" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Боковой нахлёст при монтаже.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по кровле <span>с запасом 10 %</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Длина стропильной ноги</span>
+              <span class="result__value" id="rafter-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Высота конька</span>
+              <span class="result__value" id="ridge-height">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Общая площадь скатов</span>
+              <span class="result__value" id="slope-area">0 м²</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label" id="coverage-label">Количество листов</span>
+              <span class="result__value" id="coverage-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Метраж конька</span>
+              <span class="result__value" id="ridge-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Карнизные и ветровые планки</span>
+              <span class="result__value" id="planks-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь мембраны</span>
+              <span class="result__value" id="membrane-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Контробрешётка и обрешётка</span>
+              <span class="result__value" id="battens-length">0 м</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="roof-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Расчёт материалов <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="roof-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Площадь скатов с запасом 10 %</td>
+                <td id="roof-foot-total">0 м²</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Количество листов считается по полезной ширине с учётом бокового нахлёста, листы режутся по длине ската.</p>
+          <p>Площадь мембраны и обрешётки учитывает запас на нахлёст и подрезку.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет геометрию скатов по углу наклона, считает площадь покрытия
+          с запасом и подбирает сопутствующие материалы по типовым нормам.
+        </p>
+
+        <h3>1. Длина стропильной ноги и высота конька</h3>
+        <code class="formula">Двускатная: L стр = (Ширина / 2) / cos α + свес</code>
+        <code class="formula">Односкатная: L стр = Ширина / cos α + свес</code>
+        <code class="formula">Высота конька = (Ширина / 2) × tg α (двускатная) или Ширина × tg α (односкатная)</code>
+
+        <h3>2. Площадь скатов</h3>
+        <code class="formula">S = L стр × (Длина + 2 × Фронтонный свес) × Число скатов</code>
+        <p>Число скатов: 2 для двускатной, 1 для односкатной крыши.</p>
+
+        <h3>3. Количество листов или упаковок</h3>
+        <code class="formula">Колонн = ⌈ (Длина + 2 × свес) / (Полезная ширина − Нахлёст) ⌉</code>
+        <code class="formula">Листы = Колонн × Число скатов</code>
+        <p>Для гибкой черепицы количество упаковок = ⌈ S × 1,1 / 3 ⌉ (около 3 м² на упаковку).</p>
+
+        <h3>4. Планки, мембрана и обрешётка</h3>
+        <code class="formula">Конёк = Длина дома (для двускатной)</code>
+        <code class="formula">Карниз + ветровые = Периметр скатов + торцы</code>
+        <code class="formula">Мембрана = S × 1,15</code>
+        <code class="formula">Обрешётка ≈ S × 3,5 п.м. (с контробрешёткой)</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт ориентировочный: точный раскрой зависит от профиля и схемы укладки.</li>
+          <li>Для металлочерепицы учитывайте ряды по высоте ската и торцевые нахлёсты.</li>
+          <li>Гибкая черепица требует сплошного основания из ОСП или фанеры.</li>
+          <li>Запас 10 % заложен на подрезку и брак — для сложных крыш увеличьте до 15 %.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-hip.html">Вальмовая</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="rafters-truss.html">Стропила</a> · <a href="gutters-drainage.html">Водосток</a> · <a href="siding-facade.html">Сайдинг</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

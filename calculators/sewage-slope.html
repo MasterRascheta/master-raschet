@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор уклона и труб канализации: нормативный уклон по СП для Ø50, Ø110 и Ø160 мм, общий перепад высот на длину трассы, конечная отметка входа в стояк или септик.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор уклона и труб канализации — перепад высот, отметка | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/sewage-slope.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Инженерные системы</a></li>
+        <li>Уклон канализации</li>
+      </ol>
+      <h1>Калькулятор уклона и труб внутренней / наружной канализации</h1>
+      <p class="page-head__lead">
+        Укажите диаметр трубы, длину трассы, начальную глубину заложения и количество поворотов.
+        Калькулятор посчитает нормативный уклон по СП, общий перепад высот, конечную отметку
+        входа в стояк или септик и напомнит про замену углов 90° на два по 45°.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры трассы <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="pipe-diameter">Диаметр трубы</label>
+              <select id="pipe-diameter">
+                <option value="50" selected>50 мм (внутренняя разводка)</option>
+                <option value="40">40 мм (подключение приборов)</option>
+                <option value="110">110 мм (стояк, выпуск)</option>
+                <option value="160">160 мм (наружный выпуск)</option>
+              </select>
+              <small>От диаметра зависит нормативный уклон.</small>
+            </div>
+
+            <div class="field">
+              <label for="route-length">Длина трассы, м</label>
+              <div class="input-suffix">
+                <input id="route-length" type="number" min="1" max="200" step="0.5" value="12" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Суммарная длина от выпуска до стояка или септика.</small>
+            </div>
+
+            <div class="field">
+              <label for="start-depth">Начальная глубина заложения, см</label>
+              <div class="input-suffix">
+                <input id="start-depth" type="number" min="0" max="500" step="5" value="70" inputmode="numeric">
+                <span>см</span>
+              </div>
+              <small>Глубина трубы в верхней точке трассы.</small>
+            </div>
+
+            <div class="field">
+              <label for="bends-45">Углы 45°, шт.</label>
+              <input id="bends-45" type="number" min="0" max="20" step="1" value="2" inputmode="numeric">
+              <small>Плавные отводы предпочтительнее крутых поворотов.</small>
+            </div>
+
+            <div class="field">
+              <label for="bends-90">Углы 90°, шт.</label>
+              <input id="bends-90" type="number" min="0" max="20" step="1" value="1" inputmode="numeric">
+              <small>Круглые отводы — режем трубу и ставим два отвода 45°.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по уклону <span>норматив по СП</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Нормативный уклон</span>
+              <span class="result__value" id="slope-norm">0 мм/м</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общий перепад высот</span>
+              <span class="result__value" id="total-drop">0 см</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Конечная отметка входа</span>
+              <span class="result__value" id="end-depth">0 см</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Замена углов 90°</span>
+              <span class="result__value" id="bends-replace">0 отводов 45°</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="slope-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Расчёт трассы <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="route-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итоговая глубина на входе в стояк / септик</td>
+                <td id="route-foot-total">0 см</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Нормативный уклон: Ø50 — 30 мм/м, Ø110 — 20 мм/м, Ø160 — 8 мм/м. Меньший уклон замедляет поток и вызывает засоры.</p>
+          <p>Углы 90° заменяйте на два отвода 45° — так меньше гидравлическое сопротивление и риск засора.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет нормативный уклон по диаметру трубы, считает общий перепад
+          высот на длину трассы и конечную отметку входа в стояк или септик.
+        </p>
+
+        <h3>1. Нормативный уклон по СП</h3>
+        <p>Для самотёчной канализации приняты следующие уклоны:</p>
+        <ul>
+          <li>Ø40–50 мм — 30 мм на 1 погонный метр;</li>
+          <li>Ø110 мм — 20 мм на 1 погонный метр;</li>
+          <li>Ø160 мм — 8 мм на 1 погонный метр.</li>
+        </ul>
+
+        <h3>2. Общий перепад высот</h3>
+        <code class="formula">Перепад = Уклон × Длина трассы</code>
+        <p>Перепад показывает, на сколько глубже оказывается труба к концу трассы.</p>
+
+        <h3>3. Конечная отметка входа</h3>
+        <code class="formula">Конечная глубина = Начальная глубина + Перепад</code>
+        <p>
+          По этой отметке проверяют глубину входа в стояк или септик и глубину промерзания
+          грунта для наружных участков.
+        </p>
+
+        <h3>4. Замена углов 90° на 45°</h3>
+        <p>
+          Каждый круглый отвод 90° заменяется на два отвода 45° под углом 45° + 45°.
+          Это снижает гидравлическое сопротивление и риск засора на поворотах.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: точные уклоны и отметки берите из проекта канализации.</li>
+          <li>Для длинных наружных трасс учитывайте глубину промерзания грунта.</li>
+          <li>Не делайте уклон меньше нормативного — это ведёт к засорам и застою стоков.</li>
+          <li>На вводе в септик выдерживайте отметку по уровню входа в резервуар.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="water-pipes.html">Водоснабжение</a> · <a href="water-filtration.html">Водоочистка</a> · <a href="sewage-slope.html">Канализация</a> · <a href="radiators-heating.html">Радиаторы</a> · <a href="warm-floor.html">Тёплый пол</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

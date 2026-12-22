@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор краски и грунтовки для стен — объём и стоимость | МастерРасчёт</title>
+  <meta name="description" content="Онлайн-калькулятор краски и грунтовки для стен: площадь с вычетом окон и дверей, тип поверхности, расход, слои, объём краски с запасом, банки, канистры грунтовки и стоимость.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/wall-paint.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Ремонт и отделка</a></li>
+        <li>Краска и грунтовка</li>
+      </ol>
+      <h1>Калькулятор краски и грунтовки для стен</h1>
+      <p class="page-head__lead">
+        Задайте периметр или размеры комнаты, высоту потолков и вычеты окон и дверей. Калькулятор
+        посчитает площадь стен, объём краски по слоям с запасом, количество банок, канистры
+        грунтовки и итоговую стоимость.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры помещения <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Как задать периметр</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Способ задания периметра">
+                <label class="mode-switch__option is-active" data-mode-option="dims">
+                  <input type="radio" name="perimeter-mode" value="dims" checked>
+                  <span>Длина и ширина</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="perimeter">
+                  <input type="radio" name="perimeter-mode" value="perimeter">
+                  <span>Готовый периметр, м</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid field--wide" id="dims-block">
+              <div class="field">
+                <label for="room-length">Длина комнаты, м</label>
+                <input id="room-length" type="number" min="0" max="500" step="0.01" value="4" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="room-width">Ширина комнаты, м</label>
+                <input id="room-width" type="number" min="0" max="500" step="0.01" value="3" inputmode="decimal">
+              </div>
+            </div>
+
+            <div class="field field--wide" id="perimeter-block" hidden>
+              <label for="room-perimeter">Периметр комнаты, м</label>
+              <div class="input-suffix">
+                <input id="room-perimeter" type="number" min="0" max="1000" step="0.01" value="14" inputmode="decimal">
+                <span>м</span>
+              </div>
+            </div>
+
+            <div class="field field--wide">
+              <label for="wall-height">Высота потолков, м</label>
+              <input id="wall-height" type="number" min="0" max="20" step="0.01" value="2.7" inputmode="decimal">
+            </div>
+
+            <div class="field field--wide">
+              <label for="surface-type">Тип поверхности</label>
+              <select id="surface-type">
+                <option value="smooth" selected>Гладкая шпаклёвка — коэф. 1,00</option>
+                <option value="wallpaper">Обои под покраску — коэф. 1,15</option>
+                <option value="texture">Фактурная штукатурка / кирпич — коэф. 1,35</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rate-mode">Расход задан как</label>
+              <select id="rate-mode">
+                <option value="coverage" selected>м²/л (площадь на литр)</option>
+                <option value="per_liter">л/м² (литры на метр)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rate-value">Расход краски на 1 слой</label>
+              <div class="input-suffix">
+                <input id="rate-value" type="number" min="0.0001" max="1000" step="0.1" value="10" inputmode="decimal">
+                <span id="rate-suffix">м²/л</span>
+              </div>
+              <small>По умолчанию 10 м²/л — средний расход интерьерной краски.</small>
+            </div>
+
+            <div class="field">
+              <label for="layers-count">Количество слоёв краски</label>
+              <select id="layers-count">
+                <option value="1">1 слой</option>
+                <option value="2" selected>2 слоя</option>
+                <option value="3">3 слоя</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="can-volume">Объём 1 банки краски, л</label>
+              <input id="can-volume" type="number" min="0.1" max="100" step="0.1" value="9" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="can-price">Цена за банку краски, ₽</label>
+              <div class="input-suffix">
+                <input id="can-price" type="number" min="0" max="1000000" step="1" value="3500" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="primer-layers">Слоёв грунтовки</label>
+              <select id="primer-layers">
+                <option value="0">Без грунтовки</option>
+                <option value="1" selected>1 слой</option>
+                <option value="2">2 слоя</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="primer-can">Объём канистры грунтовки, л</label>
+              <input id="primer-can" type="number" min="0.5" max="100" step="0.5" value="5" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="primer-price">Цена канистры грунтовки, ₽</label>
+              <div class="input-suffix">
+                <input id="primer-price" type="number" min="0" max="1000000" step="1" value="900" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">
+                Площадь стен под покраску
+                <small class="result__note" id="wall-note">периметр × высота − вычеты</small>
+              </span>
+              <span class="result__value" id="wall-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Объём краски
+                <small class="result__note">с запасом 10 %</small>
+              </span>
+              <span class="result__value" id="paint-volume">0,00 л</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Банок краски</span>
+              <span class="result__value" id="paint-cans">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Объём грунтовки
+                <small class="result__note">≈ 0,15 л/м² на слой</small>
+              </span>
+              <span class="result__value" id="primer-volume">0,00 л</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Канистр грунтовки</span>
+              <span class="result__value" id="primer-cans">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость краски</span>
+              <span class="result__value" id="paint-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость грунтовки</span>
+              <span class="result__value" id="primer-cost">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Итоговая стоимость</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+          </div>
+          <p class="status" id="save-status" role="status"></p>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="deductions-title">
+        <h2 class="panel__title" id="deductions-title">
+          Вычеты: окна и двери <span>шаг 2</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table deductions-table">
+            <thead>
+              <tr>
+                <th class="col-num" scope="col">Ширина, м</th>
+                <th class="col-num" scope="col">Высота, м</th>
+                <th class="col-qty" scope="col">Кол-во, шт.</th>
+                <th class="col-action" scope="col"><span class="visually-hidden">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="deductions-body"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button" id="add-row">+ Добавить проём</button>
+        </div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          Указывайте ширину и высоту каждого проёма в метрах и количество одинаковых. Площадь
+          проёмов вычитается из общей площади стен.
+        </p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает площадь стен как периметр, умноженный на высоту, минус площадь окон
+          и дверей. Расход краски умножается на коэффициент поверхности, количество слоёв и запас
+          10 %, затем переводится в банки. Грунтовка считается отдельно по норме 0,15 л/м² на слой.
+        </p>
+
+        <h3>1. Площадь стен</h3>
+        <code class="formula">Периметр = 2 × (Длина + Ширина)</code>
+        <code class="formula">S стен = Периметр × Высота − Σ (Ширина проёма × Высота проёма × Кол-во)</code>
+
+        <h3>2. Расход краски на слой</h3>
+        <p>
+          Если расход задан в м²/л, литры на метр считаются как обратная величина. Коэффициент
+          поверхности увеличивает расход на рельеф и впитываемость.
+        </p>
+        <code class="formula">л/м² = 1 / (м²/л)</code>
+        <code class="formula">Расход слоя = S стен × л/м² × Коэф. поверхности</code>
+
+        <h3>3. Объём краски с запасом</h3>
+        <code class="formula">V краски = Расход слоя × Слои × (1 + 10 / 100)</code>
+
+        <h3>4. Банки краски</h3>
+        <code class="formula">Банки = ⌈ V краски / Объём банки ⌉</code>
+
+        <h3>5. Грунтовка</h3>
+        <code class="formula">V грунтовки = S стен × 0,15 × Слои грунтовки</code>
+        <code class="formula">Канистры = ⌈ V грунтовки / Объём канистры ⌉</code>
+
+        <h3>6. Стоимость</h3>
+        <code class="formula">Итого = Банки × Цена банки + Канистры × Цена канистры</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Реальный расход зависит от цвета и укрывистости краски: тёмный цвет требует больше слоёв.</li>
+          <li>Первый слой на новую шпаклёвку расходуется заметно сильнее — добавьте 10–15 %.</li>
+          <li>Грунтовка глубокого проникновения снижает расход краски и укрепляет основание.</li>
+          <li>Потолок в расчёт не входит — посчитайте его отдельно по площади пола.</li>
+          <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="wall-paint.html">Краска и грунтовка</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="row-template">
+    <tr class="detail-row">
+      <td><input type="number" class="deduct-width" min="0" max="100" step="0.01" value="1.4" inputmode="decimal" aria-label="Ширина проёма, м"></td>
+      <td><input type="number" class="deduct-height" min="0" max="100" step="0.01" value="1.4" inputmode="decimal" aria-label="Высота проёма, м"></td>
+      <td><input type="number" class="deduct-qty" min="0" max="100" step="1" value="1" inputmode="numeric" aria-label="Количество проёмов"></td>
+      <td><button class="btn-remove" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>
+    </tr>
+  </template>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

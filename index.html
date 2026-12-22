@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>МастерРасчёт — калькуляторы ЛДСП, ламината, кровли и фундамента онлайн</title>
+<meta name="description" content="Бесплатные инженерные калькуляторы для мебельщиков и строителей: расчёт ЛДСП и кромки, ламината, краски, обоев, плитки, кровли и фундамента. Без регистрации, формулы открыты, данные не покидают браузер.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://master-raschet.ru/">
+    <meta property="og:title" content="МастерРасчёт — считайте материалы до поездки в магазин">
+    <meta property="og:description" content="Бесплатные инженерные калькуляторы для мебельщиков, отделочников и монтажников.29  калькуляторов работают прямо в браузере.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://master-raschet.ru/">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="#catalog">Калькуляторы</a>
+        <a href="#roof-facade">Кровля и фасады</a>
+        <a href="#frame-house">Каркасный дом и фундамент</a>
+        <a href="about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero__panel">
+          <span class="hero__kicker">Без регистрации · расчёт в браузере</span>
+          <h1>Считайте материалы до поездки в магазин</h1>
+          <p class="hero__lead">
+            Простые инженерные калькуляторы для мебельщиков, отделочников и монтажников.
+            Все формулы открыты, данные не отправляются на сервер.
+          </p>
+
+          <div class="search">
+            <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <label class="visually-hidden" for="catalog-search">Поиск по калькуляторам</label>
+            <input
+              id="catalog-search"
+              type="search"
+              placeholder="Например: ЛДСП, кромка, лист, раскрой…"
+              autocomplete="off"
+              data-search-input
+            >
+          </div>
+          <p class="search__empty" data-search-empty>По запросу ничего не найдено. Попробуйте «ЛДСП» или «кромка».</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog container" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="catalog-title">Каталог калькуляторов</h2>
+          <p>Двадцать восемь калькуляторов уже работают: мебель и столярка, отделка, инженерные системы, кровля и фасады, каркасный дом и фундамент.</p>
+        </div>
+      </div>
+
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <article class="category theme-furniture" data-category>
+        <div class="category__head">
+          <h2>Мебель и столярка</h2>
+          <span class="badge badge--live">Доступно</span>
+          <p>Плиты и кромка, пиломатериал, ящики, фурнитура, полки, стекло, крепёж, погонаж, покрытия, раскрой и радиусные модули.</p>
+        </div>
+
+        <div class="cards">
+          <a
+            class="card"
+            href="calculators/sheet-materials.html"
+            data-search-card
+            data-search="расчёт лдсп мдф и кромки лист раскрой мебель столярка площадь обрезки кромка"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Расчёт ЛДСП/МДФ и кромки</span>
+            <p class="card__text">
+              Листы, чистая площадь, запас на обрезки, длина кромки и итоговая стоимость сметы.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/kitchen.html"
+            data-search-card
+            data-search="расчёт кухни корпуса фасады столешница фартук фурнитура лдсп мдф петли направляющие смета"
+          >
+            <span class="badge badge--furniture card__tag">Новое</span>
+            <span class="card__title">Кухня</span>
+            <p class="card__text">
+              Корпуса, фасады, столешница, фартук и фурнитура.
+            </p>
+            <span class="card__arrow">Рассчитать →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/timber-volume.html"
+            data-search-card
+            data-search="кубатура вес стоимость массива дерева доска брусок объём м3 порода сосна дуб бук плотность лесоматериалы"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Кубатура, вес и стоимость массива</span>
+            <p class="card__text">
+              Объём доски или бруска, количество по нужным м³, площадь под лак, вес по породе и цена.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/drawer-details.html"
+            data-search-card
+            data-search="деталировка выдвижных ящиков ящик направляющие шариковые роликовые скрытого монтажа дно днп хдф боковина царга раскрой"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Деталировка выдвижных ящиков</span>
+            <p class="card__text">
+              Длина направляющих, размеры боковин, стенок и дна, кромкование и карта раскроя.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/hinges-gaslifts.html"
+            data-search-card
+            data-search="вес фасада петли газлифты мебельные петли распашной откидной фасад кухня шкаф фурнитура усилие газлифта"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Вес фасада, петли и газлифты</span>
+            <p class="card__text">
+              Масса фасада, количество петель с разметкой чашек и подбор пары газлифтов по усилию.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/shelves-glass.html"
+            data-search-card
+            data-search="полки стекло зеркала полкодержатели прогиб полки расчёт стекла зеркало в шкаф фацет кромка вес стекла менсолодержатели"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Полки, стекло и зеркала</span>
+            <p class="card__text">
+              Проверка полки на прогиб, полкодержатели, площадь, кромка, вес и стоимость стекла.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card theme-paint"
+            href="calculators/coatings-wood.html"
+            data-search-card
+            data-search="расчёт масла воска лака краски эмали морилки грунта фасады массив мдф покрытие слои расход банки стоимость"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Масло, воск, лак и краска</span>
+            <p class="card__text">
+              Расход покрытия на фасады и массив: слои, рельеф, метод нанесения, банки и стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/fasteners.html"
+            data-search-card
+            data-search="расчёт мебельного крепежа метизов конфирматы заглушки минификсы шканты саморезы полкодержатели закупка сборка корпуса"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Расчёт мебельного крепёжа и метизов</span>
+            <p class="card__text">
+              Конфирматы, минификсы, шканты, саморезы и полкодержатели — список закупки с запасом 10 %.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/linear-meters.html"
+            data-search-card
+            data-search="расчёт погонажа погонные метры стоимость профиль багет штапик карниз рейка плинтус хлыст отрезки"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Погонаж и стоимость</span>
+            <p class="card__text">
+              Погонные метры по отрезкам или общему метражу, целые хлысты, остаток и стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/cutting-map.html"
+            data-search-card
+            data-search="расчёт раскроя фанеры плиты листы обрезки карта раскроя ким пропил текстура направление волокон поворот детали"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Раскрой фанеры и плит</span>
+            <p class="card__text">
+              Карта раскроя с направлением текстуры, КИМ, длиной резов и печатью схемы.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/radial-cabinets.html"
+            data-search-card
+            data-search="радиусный шкаф гнутый фасад радиус кривизны дуга хорда сегмент четверть круга выпуклый вогнутый кромка заготовки"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Радиусные шкафы и гнутые фасады</span>
+            <p class="card__text">
+              Радиус и угол дуги, развёртка и площадь фасада, заготовки полок, кромка и стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="category theme-flooring" data-category>
+        <div class="category__head">
+          <h2>Ремонт и отделка</h2>
+          <span class="badge badge--live">Доступно</span>
+          <p>Ламинат, краска и грунтовка, обои и клей, плинтусы, линолеум и кварцвинил, плитка и затирка.</p>
+        </div>
+
+        <div class="cards">
+          <a
+            class="card"
+            href="calculators/laminate.html"
+            data-search-card
+            data-search="расчёт ламината подложки укладка ёлочка диагональ палубная упаковки доски площадь комнаты ремонт пол"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Ламинат и подложка</span>
+            <p class="card__text">
+              Площадь с запасом по способу укладки, упаковки и доски ламината, подложка и стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card theme-paint"
+            href="calculators/wall-paint.html"
+            data-search-card
+            data-search="расчёт краски грунтовки стены покраска площадь окон двери слои банки канистры ремонт отделка"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Краска и грунтовка для стен</span>
+            <p class="card__text">
+              Площадь стен с вычетом проёмов, объём краски по слоям, банки, грунтовка и стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/wallpaper.html"
+            data-search-card
+            data-search="расчёт обоев клея рулоны полосы периметр раппорт подгон рисунка пачки клея ремонт отделка стены"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Калькулятор обоев и клея</span>
+            <p class="card__text">
+              Полос из рулона, всего полос по периметру, количество рулонов с раппортом и пачки клея.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/skirting-flooring.html"
+            data-search-card
+            data-search="расчёт плинтусов планок углов заглушек линолеума кварцвинила spc плитки рулон ширина запас ремонт пол"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Плинтусы и линолеум / кварцвинил</span>
+            <p class="card__text">
+              Планки плинтуса с фурнитурой или метраж линолеума и плитки SPC с запасом и стоимостью.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/tiles.html"
+            data-search-card
+            data-search="расчёт плитки шов затирка клей мешки упаковки площадь стены пол ремонт отделка"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Плитка и затирка</span>
+            <p class="card__text">
+              Плитки и упаковки, мешки клея по 25 кг, вес затирки для швов и итоговая стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="category theme-engineering" data-category>
+        <div class="category__head">
+          <h2>Инженерные системы</h2>
+          <span class="badge badge--live">Доступно</span>
+          <p>Водоснабжение и трубы, водоочистка, уклон канализации, секции радиаторов и тёплый пол.</p>
+        </div>
+
+        <div class="cards">
+          <a
+            class="card"
+            href="calculators/water-pipes.html"
+            data-search-card
+            data-search="расчёт водоснабжения труб ппр сшитый полиэтилен хвс гвс фитинги углы тройники муфты водорозетки объём воды стояк коллектор"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Водоснабжение и трубы</span>
+            <p class="card__text">
+              Метраж ХВС и ГВС с запасом, набор фитингов, объём воды в трубах и диаметр стояка.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/radiators-heating.html"
+            data-search-card
+            data-search="расчёт радиаторов отопления секции мощность теплопотери окна стены остекление утепление биметалл алюминий"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Радиаторы отопления</span>
+            <p class="card__text">
+              Требуемая мощность с коэффициентами, количество секций и разбивка под окна.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/warm-floor.html"
+            data-search-card
+            data-search="расчёт водяного тёплого пола труба контуры коллектор шаг укладки улитка змейка стяжка демпферная лента теплоноситель"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Водяной тёплый пол</span>
+            <p class="card__text">
+              Длина трубы, число контуров, объём теплоносителя, маты и объём бетона на стяжку.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/water-filtration.html"
+            data-search-card
+            data-search="расчёт водоочистки умягчения воды колонна 1054 1252 1354 смола засыпка фильтроцикл соль жёсткость железо скважина"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Водоочистка и умягчение</span>
+            <p class="card__text">
+              Расход воды, типоразмер колонны, объём засыпки, фильтроцикл и расход соли.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/sewage-slope.html"
+            data-search-card
+            data-search="расчёт уклона канализации труба перепад высот отметка стояк септик углы 45 90 уклон СП диаметр 50 110 160"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Уклон канализации</span>
+            <p class="card__text">
+              Нормативный уклон по СП, общий перепад высот, отметка входа и замена углов 90°.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="category theme-roof" data-category id="roof-facade">
+        <div class="category__head">
+          <h2>Кровля и фасады</h2>
+          <span class="badge badge--live">Доступно</span>
+          <p>Двускатная, вальмовая и мансардная кровля, стропильная система, водосток и сайдинг фасада.</p>
+        </div>
+
+        <div class="cards">
+          <a
+            class="card"
+            href="calculators/roof-gable.html"
+            data-search-card
+            data-search="расчёт кровли двускатной односкатной крыши металлочерепица профнастил гибкая черепица стропила площадь скатов конёк планки мембрана обрешётка"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Двускатная и односкатная кровля</span>
+            <p class="card__text">
+              Длина стропил, площадь скатов, листы или упаковки с запасом, планки, мембрана и обрешётка.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/roof-hip.html"
+            data-search-card
+            data-search="расчёт вальмовой шатровой полувальмовой четырёхскатной крыши голландской датской диагональные стропила Накосные вальма конёк рёбра аэроэлемент листы упаковка запас на подрезку"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Вальмовая и шатровая крыша</span>
+            <p class="card__text">
+              Площадь четырёх скатов, рядовые и диагональные стропила, конёк и рёбра вальмы, покрытия и планки.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/roof-mansard.html"
+            data-search-card
+            data-search="расчёт мансардной ломаной крыши двухскатной с ломаным изломом нижний верхний скат фронтоны утеплитель 150 200 мм планки перелома ветровые планки объём утепления"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Мансардная (ломаная) крыша</span>
+            <p class="card__text">
+              Нижние и верхние стропила, площади скатов и фронтонов, планки перелома и объём утеплителя.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/rafters-truss.html"
+            data-search-card
+            data-search="расчёт стропильной системы пиломатериала крыша стропила обрешётка контробрешётка доски 6 м объём кубатура вес дерева канадская схема коньковый прогон стойки затяжки финская схема фермы фанера накладки мзп"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Стропильная система и пиломатериал</span>
+            <p class="card__text">
+              Канадская и финская схема стропил, количество стропил, объём пиломатериала,
+              доски 6 м с запасом, фанера или МЗП и вес конструкции.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/gutters-drainage.html"
+            data-search-card
+            data-search="расчёт водосточной системы желоба трубы воронки кронштейны хомуты соединители заглушки колена водосток карниз"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Водосточная система</span>
+            <p class="card__text">
+              Желоба и трубы по 3 м, воронки, кронштейны, хомуты, соединители, заглушки и колена.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/siding-facade.html"
+            data-search-card
+            data-search="расчёт сайдинга фасадных панелей виниловый металлосайдинг панели площадь фасада проёмы профиль j-профиль углы фронтоны"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Сайдинг и фасадные панели</span>
+            <p class="card__text">
+              Чистая площадь фасада, панели с запасом, стартовый, финишный и J-профиль, углы.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="category theme-frame" data-category id="frame-house">
+        <div class="category__head">
+          <h2>Каркасный дом и фундамент</h2>
+          <span class="badge badge--live">Доступно</span>
+          <p>Свайный фундамент по грунту и лаги пола, ведомость материалов на дом или пристрой: финская и канадская схема каркаса, пиломатериал по типоразмерам с запасом на узел, утеплитель, плёнки, сетка от грызунов и крепёж.</p>
+        </div>
+
+        <div class="cards">
+          <a
+            class="card"
+            href="calculators/piles-soil.html"
+            data-search-card
+            data-search="свайный фундамент сваи винтовые жб тисэ грунт промерзание снеговая нагрузка регион город смоленск москва тула воронеж ростов обвязка ростверк лаги пола лобовые доски бриджинги пескобетон м300 каркасный дом пристрой"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Свайный фундамент по грунту и лаги пола</span>
+            <p class="card__text">
+              Город и глубина промерзания, снеговая нагрузка, грунт, тип свай, сетка и длина свай,
+              пескобетон М300, обвязка, лаги, лобовые доски и бриджинги.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/extension-house-bom.html"
+            data-search-card
+            data-search="ведомость материалов пристрой каркасный дом финская канадская схема каркаса обвязка лаги стойки брус газобетон утеплитель пароизоляция мембрана сетка от грызунов уголки гвозди саморезы анкеры демпферный шов закупка"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Полная ведомость материалов на пристрой или дом</span>
+            <p class="card__text">
+              Финская и канадская схема каркаса, пиломатериал по типоразмерам с запасом на каждый узел,
+              утеплитель пола, стен и потолка, плёнки, сетка от грызунов и крепёж одним списком закупки.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+
+          <a
+            class="card"
+            href="calculators/foundation-strip-slab.html"
+            data-search-card
+            data-search="ленточный фундамент плитный фундамент плита эппс пенополистирол утеплитель опалубка арматура бетон подушка щебень песок лента ростверк монолитная плита каркасный дом"
+          >
+            <span class="badge badge--live card__tag">Работает</span>
+            <span class="card__title">Ленточный и плитный фундамент + ЭППС</span>
+            <p class="card__text">
+              Бетон, арматура и опалубка ленты или плиты, подушка из щебня и песка, утеплитель ЭППС и стоимость.
+            </p>
+            <span class="card__arrow">Открыть калькулятор →</span>
+          </a>
+        </div>
+      </article>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+    </section>
+
+    <section class="seo-block container" id="about">
+      <h2>Как устроен «МастерРасчёт»</h2>
+      <p>
+        Сайт собран на чистом HTML, CSS и JavaScript. Каждый калькулятор работает прямо в браузере:
+        введённые размеры и цены никуда не отправляются. Сохранение смет выполняется локально,
+        в хранилище вашего устройства.
+      </p>
+      <p>
+        Мы стараемся показывать не только итоговую цифру, но и логику расчёта. Внизу страницы
+        калькулятора всегда есть формулы и пояснения — их можно проверить вручную или использовать
+        в собственной смете.
+      </p>
+
+      <h3>Базовые формулы проекта</h3>
+      <p>Например, площадь детали и количество листов с запасом считаются так:</p>
+      <code class="formula">S детали = (Длина, мм × Ширина, мм) / 1 000 000</code>
+      <code class="formula">Листы = ⌈ (S деталей × (1 + запас / 100)) / S листа ⌉</code>
+      <p>
+        Для кромки учитывается количество кромленных сторон: длина кромки =
+        Σ ((длина × n длины + ширина × n ширины) × количество) / 1000.
+      </p>
+
+      <p>
+        Проект развивается постепенно: сначала листовые материалы и кромка, затем отделка,
+        сантехника и отопление. Если нужен конкретный расчёт — напишите нам.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span>© <span id="footer-year">2026</span> МастерРасчёт. Расчёты носят справочный характер. Все формулы открыты.</span>
+        <span>
+          <a href="about.html">О проекте</a> ·
+          <a href="https://t.me/Masterraschet" target="_blank" rel="noopener">Поддержка</a> ·
+          <a href="index.html">На главную</a>
+        </span>
+      </div>
+    </footer>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="assets/export-estimate.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор мансардной ломаной крыши: длина нижних и верхних стропил, площадь скатов и фронтонов, количество покрытия, конёк и планки перелома, объём утеплителя по контуру мансарды.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор мансардной (ломаной) крыши — стропила, скаты, утеплитель | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/roof-mansard.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#roof-facade">Кровля и фасады</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#roof-facade">Кровля и фасады</a></li>
+        <li>Мансардная крыша</li>
+      </ol>
+      <h1>Калькулятор мансардной (ломаной) крыши</h1>
+      <p class="page-head__lead">
+        Укажите размеры дома, высоту и угол нижнего ската, угол верхнего ската, ширину ригеля
+        и свесы. Калькулятор посчитает длину нижних и верхних стропил, площадь скатов и фронтонов,
+        количество покрытия, планки и объём утеплителя мансарды.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры мансарды <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="house-length">Длина дома, м</label>
+              <div class="input-suffix">
+                <input id="house-length" type="number" min="2" max="100" step="0.1" value="10" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Длина по карнизу вдоль конька.</small>
+            </div>
+
+            <div class="field">
+              <label for="house-width">Ширина дома, м</label>
+              <div class="input-suffix">
+                <input id="house-width" type="number" min="2" max="50" step="0.1" value="8" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Ширина от стены до стены.</small>
+            </div>
+
+            <div class="field">
+              <label for="lower-height">Высота нижнего крутого ската, м</label>
+              <div class="input-suffix">
+                <input id="lower-height" type="number" min="0.3" max="10" step="0.1" value="1.2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От карниза до линии перелома ската.</small>
+            </div>
+
+            <div class="field">
+              <label for="lower-angle">Угол нижнего ската, °</label>
+              <div class="input-suffix">
+                <input id="lower-angle" type="number" min="30" max="85" step="1" value="60" inputmode="numeric">
+                <span>°</span>
+              </div>
+              <small>Крутой скат — обычно 60°.</small>
+            </div>
+
+            <div class="field">
+              <label for="upper-angle">Угол верхнего ската, °</label>
+              <div class="input-suffix">
+                <input id="upper-angle" type="number" min="10" max="60" step="1" value="30" inputmode="numeric">
+                <span>°</span>
+              </div>
+              <small>Пологий скат — обычно 30°.</small>
+            </div>
+
+            <div class="field">
+              <label for="attic-width">Ширина перекрытия / ригеля, м</label>
+              <div class="input-suffix">
+                <input id="attic-width" type="number" min="0" max="20" step="0.1" value="2.4" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Ширина ровного верха мансарды (ригеля).</small>
+            </div>
+
+            <div class="field">
+              <label for="eaves-overhang">Карнизный свес, см</label>
+              <div class="input-suffix">
+                <input id="eaves-overhang" type="number" min="0" max="150" step="5" value="50" inputmode="numeric">
+                <span>см</span>
+              </div>
+              <small>Вынос нижнего ската за стену.</small>
+            </div>
+
+            <div class="field">
+              <label for="gable-overhang">Фронтонный свес, см</label>
+              <div class="input-suffix">
+                <input id="gable-overhang" type="number" min="0" max="150" step="5" value="40" inputmode="numeric">
+                <span>см</span>
+              </div>
+              <small>Вынос ската за фронтонную стену.</small>
+            </div>
+
+            <div class="field">
+              <label for="coverage-type">Тип покрытия</label>
+              <select id="coverage-type">
+                <option value="metal" selected>Металлочерепица</option>
+                <option value="profile">Профнастил</option>
+                <option value="flexible">Гибкая черепица</option>
+              </select>
+              <small>Для гибкой черепицы материал считается упаковками.</small>
+            </div>
+
+            <div class="field">
+              <label for="unit-area">Полезная площадь листа / упаковки, м²</label>
+              <div class="input-suffix">
+                <input id="unit-area" type="number" min="0.1" max="20" step="0.01" value="1.9" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Уточните по упаковке производителя.</small>
+            </div>
+
+            <div class="field">
+              <label for="insulation-thickness">Толщина утеплителя, мм</label>
+              <select id="insulation-thickness">
+                <option value="150" selected>150 мм</option>
+                <option value="200">200 мм</option>
+              </select>
+              <small>По контуру мансарды (скаты).</small>
+            </div>
+
+            <div class="field">
+              <label for="reserve-percent">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="reserve-percent" type="number" min="0" max="30" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+              <small>На перелом ската и подрезку.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по мансарде <span>с запасом</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Нижние стропильные ноги</span>
+              <span class="result__value" id="lower-rafter">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Верхние стропильные ноги</span>
+              <span class="result__value" id="upper-rafter">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь нижних скатов</span>
+              <span class="result__value" id="lower-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь верхних скатов</span>
+              <span class="result__value" id="upper-area">0 м²</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общая площадь кровли</span>
+              <span class="result__value" id="total-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь двух фронтонов</span>
+              <span class="result__value" id="fronton-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label" id="coverage-label">Кровельный материал</span>
+              <span class="result__value" id="coverage-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Конёк</span>
+              <span class="result__value" id="ridge-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Планка перелома ската</span>
+              <span class="result__value" id="break-planks">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Карнизные и ветровые планки</span>
+              <span class="result__value" id="eaves-wind-planks">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём утеплителя</span>
+              <span class="result__value" id="insulation-volume">0 м³</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="mansard-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Расчёт материалов <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="mansard-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Площадь кровли с запасом</td>
+                <td id="mansard-foot-total">0 м²</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Ломаная крыша состоит из крутого нижнего ската и пологого верхнего — линия перелома оформляется внешней и внутренней планкой.</p>
+          <p>Утеплитель закладывается по контуру мансарды (скаты) — объём зависит от толщины 150 или 200 мм.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет геометрию ломаной крыши: горизонтальные выносы нижнего и верхнего
+          скатов, длины стропил, площади скатов и фронтонов, объём утеплителя.
+        </p>
+
+        <h3>1. Горизонтальные выносы скатов</h3>
+        <code class="formula">x ниж = Высота нижнего / tg α</code>
+        <code class="formula">x верх = (Ширина / 2 − x ниж) − Ригель / 2</code>
+
+        <h3>2. Высота и стропила</h3>
+        <code class="formula">h верх = x верх × tg β</code>
+        <code class="formula">Нижнее стропило = √((x ниж + свес)² + h ниж²)</code>
+        <code class="formula">Верхнее стропило = √(x верх² + h верх²)</code>
+
+        <h3>3. Площадь скатов</h3>
+        <code class="formula">S нижних = 2 × (Длина + 2 × фронтонный свес) × нижнее стропило</code>
+        <code class="formula">S верхних = 2 × (Длина + 2 × фронтонный свес) × верхнее стропило</code>
+        <code class="formula">S кровли = S нижних + S верхних</code>
+
+        <h3>4. Площадь фронтонов</h3>
+        <code class="formula">S фронтона = Ширина × h ниж + ½ × (2 × x верх + Ригель) × h верх</code>
+        <p>Площадь двух фронтонов нужна для обшивки и утепления торцов мансарды.</p>
+
+        <h3>5. Покрытие, планки и утеплитель</h3>
+        <code class="formula">Покрытие = ⌈ S кровли × (1 + запас / 100) / S листа ⌉</code>
+        <code class="formula">Планка перелома = 2 × (Длина + 2 × фронтонный свес)</code>
+        <code class="formula">Объём утеплителя = S кровли × толщина / 1000</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: геометрию уточняйте по проекту мансарды.</li>
+          <li>Угол нижнего ската обычно 55–70°, верхнего — 25–35°.</li>
+          <li>Ригель задаёт ширину ровного верха — от него зависит высота мансарды.</li>
+          <li>Планка перелома бывает внешней и внутренней — учитывайте обе.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-hip.html">Вальмовая</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="rafters-truss.html">Стропила</a> · <a href="gutters-drainage.html">Водосток</a> · <a href="siding-facade.html">Сайдинг</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

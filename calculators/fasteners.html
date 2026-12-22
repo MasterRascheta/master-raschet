@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор мебельного крепежа и метизов: конфирматы и заглушки, минификсы, шканты, саморезы 4×16 и 3×16, полкодержатели — с запасом 10 % и списком закупки.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расчёт мебельного крепежа и метизов — калькулятор закупки | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/assembly-guide.js" defer></script>
+  <script src="../assets/fasteners.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Крепёж и метизы</li>
+      </ol>
+      <h1>Расчёт мебельного крепежа и метизов</h1>
+      <p class="page-head__lead">
+        Укажите количество модулей, тип стяжки, полки, площадь задней стенки, фасады и опоры.
+        Калькулятор соберёт таблицу закупки с запасом 10 % — от конфирматов и заглушек до
+        саморезов 3×16 и полкодержателей.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры изделия <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="modules-count">Количество модулей, шт.</label>
+              <input id="modules-count" type="number" min="1" max="200" step="1" value="4" inputmode="numeric">
+              <small>Отдельных шкафов, тумб и стеллажей в заказе.</small>
+            </div>
+
+            <div class="field">
+              <label for="body-depth">Глубина корпуса, мм</label>
+              <input id="body-depth" type="number" min="200" max="1200" step="10" value="600" inputmode="numeric">
+              <small>Глубже 600 мм — жёсткая полка ставится на 6 стяжек.</small>
+            </div>
+
+            <div class="field">
+              <label for="fixed-shelves">Количество жёстких полок, шт.</label>
+              <input id="fixed-shelves" type="number" min="0" max="50" step="1" value="1" inputmode="numeric">
+              <small>Полки на конфирматах или минификсах, на весь заказ.</small>
+            </div>
+
+            <div class="field">
+              <label for="removable-shelves">Количество съёмных полок, шт.</label>
+              <input id="removable-shelves" type="number" min="0" max="50" step="1" value="2" inputmode="numeric">
+              <small>Полки на полкодержателях, по 4 держателя на полку.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="connection-type">Тип стяжки корпуса</label>
+              <select id="connection-type">
+                <option value="confirmat" selected>Конфирматы 7×50</option>
+                <option value="minifix">Минификсы</option>
+                <option value="mixed">Конфирмат + шкант 8×30</option>
+              </select>
+              <small>
+                Конфирматы: 8 на модуль. Минификсы: 8 на модуль. Комбинированное соединение:
+                4 конфирмата и 8 шкантов на модуль.
+              </small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="back-area">Площадь задней стенки ДВП, м²</label>
+              <div class="input-suffix">
+                <input id="back-area" type="number" min="0" max="1000" step="0.01" value="3.2" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Суммарная площадь всех задних стенок — нужна для саморезов 3×16 с шагом 150 мм.</small>
+            </div>
+
+            <div class="field">
+              <label for="facade-count">Количество распашных фасадов, шт.</label>
+              <input id="facade-count" type="number" min="0" max="200" step="1" value="4" inputmode="numeric">
+              <small>По 2 петли и 4 самореза 4×16 на фасад.</small>
+            </div>
+
+            <div class="field">
+              <label for="facade-type">Тип фасадов</label>
+              <select id="facade-type">
+                <option value="swing" selected>Распашные на петлях (чашка Ø35)</option>
+                <option value="push">Откидные push-open (без чашки)</option>
+                <option value="none">Без фасадов</option>
+              </select>
+              <small>Влияет на этапы сверловки чашек и навески фасадов в инструкции по сборке.</small>
+            </div>
+
+            <div class="field">
+              <label for="drawers-count">Количество ящиков, шт.</label>
+              <input id="drawers-count" type="number" min="0" max="100" step="1" value="0" inputmode="numeric">
+              <small>Ящичные короба для этапа сборки в инструкции по сборке.</small>
+            </div>
+
+            <div class="field">
+              <label for="legs-count">Количество ножек/опор, шт.</label>
+              <input id="legs-count" type="number" min="0" max="200" step="1" value="4" inputmode="numeric">
+              <small>По 4 самореза на опору.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги закупки <span>запас 10 %</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Модулей в заказе</span>
+              <span class="result__value" id="modules-total">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Стяжки корпуса и полок
+                <small class="result__note">конфирматы и минификсы</small>
+              </span>
+              <span class="result__value" id="ties-total">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Полкодержатели</span>
+              <span class="result__value" id="supports-total">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Саморезы
+                <small class="result__note">4×16 и 3×16</small>
+              </span>
+              <span class="result__value" id="screws-total">0 шт.</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Всего крепежа к закупке</span>
+              <span class="result__value" id="fasteners-total">0 шт.</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать список</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">
+          Таблица закупки <span>с запасом 10 %</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Крепёж</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Расчёт, шт.</th>
+                <th class="fasteners-col" scope="col">К закупке, шт.</th>
+              </tr>
+            </thead>
+            <tbody id="fasteners-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого позиций</td>
+                <td id="base-total">0 шт.</td>
+                <td id="purchase-total">0 шт.</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Позиции с нулевым количеством отключаются автоматически: например, при выборе минификсов конфирматы и шканты не считаются.</p>
+          <p>Заглушки берутся один к одному к конфирматам, у которых головка остаётся на виду.</p>
+        </div>
+      </section>
+
+      <section class="panel assembly-guide-panel" aria-labelledby="assembly-guide-title">
+        <h2 class="panel__title" id="assembly-guide-title">
+          Пошаговая инструкция по сборке изделия <span>живой чек-лист</span>
+        </h2>
+
+        <div id="assembly-guide" aria-live="polite"></div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          Чек-лист строится автоматически по параметрам изделия выше и входит в выгрузку
+          «Копировать таблицу», «Скачать .csv» и печать через панель экспорта расчёта.
+        </p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает крепёж по типовым нормам сборки корпусной мебели, затем добавляет
+          10 % на брак, срыв шканта и потерю самореза, и округляет каждую позицию вверх до целого.
+        </p>
+
+        <h3>1. Стяжка корпуса</h3>
+        <p>У модуля четыре узла соединения боковин с горизонтями, на каждый узел приходится по 2 крепления.</p>
+        <code class="formula">Конфирматы = 8 × Модули &nbsp;·&nbsp; Минификсы = 8 × Модули</code>
+        <p>Для комбинированного соединения узел держится на одном конфирмате и двух шкантах:</p>
+        <code class="formula">Конфирмат + шкант: 4 конфирмата + 8 шкантов на модуль</code>
+
+        <h3>2. Жёсткие полки</h3>
+        <p>Полка ставится на 2 крепления с каждой стороны, для глубины больше 600 мм — по 3.</p>
+        <code class="formula">Креплений на полку = 4 при глубине ≤ 600 мм, 6 при глубине &gt; 600 мм</code>
+
+        <h3>3. Съёмные полки и опоры</h3>
+        <code class="formula">Полкодержатели = 4 × Съёмные полки</code>
+        <code class="formula">Саморезы 4×16 = 4 × Фасады + 4 × Опоры</code>
+        <p>На фасад приходится 2 петли, каждая крепится двумя саморезами 4×16; опора крепится четырьмя.</p>
+
+        <h3>4. Задняя стенка ДВП</h3>
+        <p>
+          Периметр задних стенок оценивается по суммарной площади как сторона квадрата с той же
+          площадью, шаг крепления — 150 мм.
+        </p>
+        <code class="formula">P ≈ 4 × √(S ДВП × Модули)</code>
+        <code class="formula">Саморезы 3×16 = ⌈ P / 0,15 ⌉</code>
+
+        <h3>5. Запас и итог</h3>
+        <code class="formula">К закупке = ⌈ Расчёт × (1 + 10 / 100) ⌉</code>
+        <code class="formula">Итого = Σ по всем позициям</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Нормы типовые: у своей сборки проверьте число точек крепления на узел.</li>
+          <li>Для фасадов со скрытыми петлями на чашку нужны ещё 2 самореза — заложите их отдельно.</li>
+          <li>Периметр ДВП оценивается приблизительно: при известной длине сторон посчитайте шаг вручную.</li>
+          <li>Конфирматы и заглушки продаются упаковками — округлите итог до упаковки.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="fasteners.html">Крепёж и метизы</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

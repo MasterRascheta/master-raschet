@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор водяного тёплого пола: общая длина трубы, количество контуров с ограничением 80–120 м, объём теплоносителя, площадь демпферной ленты и объём стяжки.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор водяного тёплого пола — длина трубы, контуры, стяжка | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/warm-floor.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Инженерные системы</a></li>
+        <li>Водяной тёплый пол</li>
+      </ol>
+      <h1>Калькулятор водяного тёплого пола</h1>
+      <p class="page-head__lead">
+        Укажите площадь укладки, шаг трубы, диаметр, способ укладки, длину подводящих магистралей
+        и толщину стяжки. Калькулятор посчитает общую длину трубы, количество контуров,
+        объём теплоносителя, площадь матов и объём бетона на стяжку.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры укладки <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="floor-area">Площадь укладки, м²</label>
+              <div class="input-suffix">
+                <input id="floor-area" type="number" min="1" max="500" step="0.5" value="20" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Площадь без мебели, ванн и приямков.</small>
+            </div>
+
+            <div class="field">
+              <label for="pipe-step">Шаг укладки трубы, мм</label>
+              <select id="pipe-step">
+                <option value="100">100 мм — максимум тепла</option>
+                <option value="150" selected>150 мм — стандарт</option>
+                <option value="200">200 мм — по периметру</option>
+              </select>
+              <small>Чем меньше шаг, тем выше теплоотдача пола.</small>
+            </div>
+
+            <div class="field">
+              <label for="pipe-diameter">Диаметр трубы</label>
+              <select id="pipe-diameter">
+                <option value="16" selected>16 мм (16×2)</option>
+                <option value="20">20 мм (20×2)</option>
+              </select>
+              <small>Для контура до 100 м обычно берут 16 мм.</small>
+            </div>
+
+            <div class="field">
+              <label for="laying-pattern">Способ укладки</label>
+              <select id="laying-pattern">
+                <option value="spiral" selected>Улитка</option>
+                <option value="serpentine">Змейка</option>
+              </select>
+              <small>«Улитка» даёт более ровную температуру пола.</small>
+            </div>
+
+            <div class="field">
+              <label for="supply-length">Длина подводящих магистралей, м</label>
+              <div class="input-suffix">
+                <input id="supply-length" type="number" min="0" max="200" step="0.5" value="4" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От коллектора до начала петли, суммарно на все контуры.</small>
+            </div>
+
+            <div class="field">
+              <label for="screed-thickness">Толщина стяжки над трубой, мм</label>
+              <div class="input-suffix">
+                <input id="screed-thickness" type="number" min="20" max="120" step="5" value="35" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Минимум 20 мм плюс диаметр трубы — общая толщина слоя.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по тёплому полу <span>на все контуры</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result result--total">
+              <span class="result__label">Общая длина трубы</span>
+              <span class="result__value" id="pipe-total">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Количество контуров</span>
+              <span class="result__value" id="loops-total">0 контуров</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Длина одного контура</span>
+              <span class="result__value" id="loop-length">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём теплоносителя</span>
+              <span class="result__value" id="coolant-volume">0 л</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Демпферная лента и маты</span>
+              <span class="result__value" id="insulation-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Бетон на стяжку</span>
+              <span class="result__value" id="concrete-volume">0 м³</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="loops-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Расчёт контуров <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="loops-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого трубы с подводящими магистралями</td>
+                <td id="loops-foot-total">0 м</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Длина контура ограничена: 80–100 м для трубы 16 мм и до 120 м для 20 мм. Это защищает от «зебры» и перепада давления.</p>
+          <p>Число коллекторных выходов равно числу контуров плюс один запасной.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет длину трубы по шагу укладки, делит её на контуры по допустимой
+          длине петли и считает объёмы теплоносителя и стяжки.
+        </p>
+
+        <h3>1. Длина трубы в зоне укладки</h3>
+        <code class="formula">L зоны = Площадь / (Шаг / 1000) × K укладки</code>
+        <p>
+          Коэффициент укладки: «улитка» — 1,05 (больше трубы на повороты),
+          «змейка» — 1,10 (дополнительные проходы и стыки).
+        </p>
+
+        <h3>2. Общая длина трубы</h3>
+        <code class="formula">L общая = L зоны + L подводящих магистралей</code>
+
+        <h3>3. Количество контуров</h3>
+        <p>Длина одного контура ограничена, чтобы избежать «зебры» и перепада давления:</p>
+        <ul>
+          <li>труба 16 мм — не более 90 м (рабочий диапазон 80–100 м);</li>
+          <li>труба 20 мм — не более 120 м.</li>
+        </ul>
+        <code class="formula">Контуров = ⌈ L зоны / L макс ⌉</code>
+
+        <h3>4. Объём теплоносителя</h3>
+        <code class="formula">V = L общая × π / 4 × d² / 1 000 000</code>
+        <p>
+          Внутренние диаметры: 16×2 — 12 мм, 20×2 — 16 мм. Объём нужен для подбора насоса
+          и расширительного бака.
+        </p>
+
+        <h3>5. Демпферная лента и маты</h3>
+        <code class="formula">Периметр ≈ 4 × √(Площадь)</code>
+        <code class="formula">Площадь матов = Площадь укладки</code>
+        <p>
+          Периметр комнаты оценивается как сторона квадрата с той же площадью.
+          Демпферная лента ставится по периметру и на стыках стен.
+        </p>
+
+        <h3>6. Объём бетона на стяжку</h3>
+        <code class="formula">V стяжки = Площадь × (Толщина над трубой + Диаметр трубы) / 1000</code>
+        <p>
+          Общая толщина слоя складывается из толщины стяжки над трубой и наружного диаметра трубы.
+          На 1 м³ раствора приходится около 1,8 т сухой смеси.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: проверьте схему по проекту и паспорту коллектора.</li>
+          <li>Не превышайте длину контура — иначе появится «зебра» и перепад давления.</li>
+          <li>Для больших площадей разделяйте зону на несколько контуров с балансировкой.</li>
+          <li>Толщину стяжки над трубой принимайте не менее 20 мм для прочности.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="water-pipes.html">Водоснабжение</a> · <a href="water-filtration.html">Водоочистка</a> · <a href="sewage-slope.html">Канализация</a> · <a href="radiators-heating.html">Радиаторы</a> · <a href="warm-floor.html">Тёплый пол</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

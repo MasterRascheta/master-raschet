@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор стропильной системы и пиломатериала на крышу: канадская схема (коньковый прогон, стойки, наслонные стропила с затяжками) и финская схема (фермы на фанерных накладках или МЗП), количество стропил, обрешётки и контробрешётки, доски 6 м и вес конструкции.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор стропильной системы и пиломатериала на крышу | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/rafters-truss.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#roof-facade">Кровля и фасады</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#roof-facade">Кровля и фасады</a></li>
+        <li>Стропильная система</li>
+      </ol>
+      <h1>Калькулятор стропильной системы и пиломатериала на крышу</h1>
+      <p class="page-head__lead">
+        Укажите длину ската, длину крыши по коньку, шаг и сечение стропил, обрешётки и контрбруса.
+        Калькулятор посчитает количество стропильных ног, объём пиломатериала по элементам,
+        число досок 6 м с запасом и примерный вес деревянной конструкции.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры системы <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Тип крыши</span>
+              <div class="mode-switch mode-switch--four" role="radiogroup" aria-label="Тип крыши">
+                <label class="mode-switch__option is-active" data-roof-type-option="gable">
+                  <input type="radio" name="roof-type" value="gable" checked>
+                  <span>Двускатная классическая</span>
+                </label>
+                <label class="mode-switch__option" data-roof-type-option="mansard">
+                  <input type="radio" name="roof-type" value="mansard">
+                  <span>Мансардная ломаная (с П-образной рамой)</span>
+                </label>
+                <label class="mode-switch__option" data-roof-type-option="shed">
+                  <input type="radio" name="roof-type" value="shed">
+                  <span>Односкатная</span>
+                </label>
+                <label class="mode-switch__option" data-roof-type-option="hip">
+                  <input type="radio" name="roof-type" value="hip">
+                  <span>Вальмовая (четырёхскатная)</span>
+                </label>
+              </div>
+              <small>Тип крыши определяет набор полей и логику расчёта стропильной системы.</small>
+            </div>
+
+            <div class="field" data-roof-field="slope">
+              <label for="slope-length">Длина ската, м</label>
+              <div class="input-suffix">
+                <input id="slope-length" type="number" min="1" max="30" step="0.1" value="6" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Расстояние от конька до карниза по стропилу.</small>
+            </div>
+
+            <div class="field" data-roof-fields="mansard" hidden>
+              <label for="lower-slope">Длина нижнего (крутого) ската, м</label>
+              <div class="input-suffix">
+                <input id="lower-slope" type="number" min="1" max="30" step="0.1" value="3.2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Нижний скат от карниза до узла излома.</small>
+            </div>
+
+            <div class="field" data-roof-fields="mansard" hidden>
+              <label for="upper-slope">Длина верхнего (пологого) ската, м</label>
+              <div class="input-suffix">
+                <input id="upper-slope" type="number" min="1" max="30" step="0.1" value="2.8" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Верхний скат от узла излома до конька.</small>
+            </div>
+
+            <div class="field" data-roof-fields="mansard" hidden>
+              <label for="mansard-post-height">Высота боковой стойки мансарды, м</label>
+              <div class="input-suffix">
+                <input id="mansard-post-height" type="number" min="1" max="4" step="0.1" value="2.2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Вертикальная стойка П-образной рамы мансарды.</small>
+            </div>
+
+            <div class="field" data-roof-fields="mansard" hidden>
+              <label for="mansard-room-width">Ширина комнаты мансарды (длина ригеля/затяжки), м</label>
+              <div class="input-suffix">
+                <input id="mansard-room-width" type="number" min="2" max="12" step="0.1" value="4" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Пролёт потолочного ригеля П-образной рамы.</small>
+            </div>
+
+            <div class="field">
+              <label for="roof-length">Длина крыши по коньку, м</label>
+              <div class="input-suffix">
+                <input id="roof-length" type="number" min="1" max="100" step="0.1" value="10" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Длина дома вдоль конька.</small>
+            </div>
+
+            <div class="field">
+              <label for="rafter-step">Шаг стропил, мм</label>
+              <div class="input-suffix">
+                <input id="rafter-step" type="number" min="300" max="1200" step="50" value="600" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Типовой шаг — 600 мм.</small>
+            </div>
+
+            <div class="field">
+              <label for="rafter-section">Сечение стропил</label>
+              <select id="rafter-section">
+                <option value="50x150" selected>50×150 мм</option>
+                <option value="50x200">50×200 мм</option>
+                <option value="50x250">50×250 мм</option>
+              </select>
+              <small>Сечение подбирается по нагрузке и пролёту.</small>
+            </div>
+
+            <div class="field">
+              <label for="obreshetka-step">Шаг обрешётки, мм</label>
+              <div class="input-suffix">
+                <input id="obreshetka-step" type="number" min="200" max="600" step="10" value="350" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Шаг зависит от профиля покрытия.</small>
+            </div>
+
+            <div class="field">
+              <label for="obreshetka-section">Сечение доски обрешётки</label>
+              <select id="obreshetka-section">
+                <option value="25x100" selected>25×100 мм</option>
+                <option value="25x150">25×150 мм</option>
+                <option value="50x50">50×50 мм</option>
+              </select>
+              <small>Для гибкой черепицы — сплошной настил.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="counter-section">Сечение контрбруса</label>
+              <select id="counter-section">
+                <option value="50x50" selected>50×50 мм</option>
+                <option value="50x75">50×75 мм</option>
+              </select>
+              <small>Контробрешётка обеспечивает вентзазор под кровлей.</small>
+            </div>
+
+            <div class="field field--wide">
+              <span class="field__label">Конструктив стропил</span>
+              <div class="mode-switch mode-switch--three" role="radiogroup" aria-label="Конструктив стропил">
+                <label class="mode-switch__option is-active" data-scheme-option="canadian">
+                  <input type="radio" name="rafter-scheme" value="canadian" checked>
+                  <span>Канадская: коньковый прогон + стойки + наслонные стропила с затяжками</span>
+                </label>
+                <label class="mode-switch__option" data-scheme-option="finnish">
+                  <input type="radio" name="rafter-scheme" value="finnish">
+                  <span>Финская: стропильные фермы на фанерных накладках / МЗП</span>
+                </label>
+              </div>
+              <small>Канадская схема — с несущим коньковым прогоном и подконьковыми стойками; финская — фермы для свободной планировки без центральной стены.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="ridge-height">Высота подконьковой стойки / фермы, м</label>
+              <div class="input-suffix">
+                <input id="ridge-height" type="number" min="0.5" max="6" step="0.1" value="2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От верха перекрытия до конька; используется для расчёта стоек и затяжек.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по пиломатериалу <span>с запасом</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Стропильные ноги</span>
+              <span class="result__value" id="rafter-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём стропил</span>
+              <span class="result__value" id="rafter-volume">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём обрешётки</span>
+              <span class="result__value" id="obreshetka-volume">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём контробрешётки</span>
+              <span class="result__value" id="counter-volume">0 м³</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общий объём пиломатериала</span>
+              <span class="result__value" id="total-volume">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Досок длиной 6 м</span>
+              <span class="result__value" id="boards-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Примерный вес конструкции</span>
+              <span class="result__value" id="total-weight">0 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Доп. пиломатериал по схеме</span>
+              <span class="result__value" id="scheme-lumber">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Фанера / МЗП по схеме</span>
+              <span class="result__value result__value--text" id="scheme-connectors">0 шт.</span>
+            </div>
+          </div>
+
+          <div class="results__grid" id="roof-type-results" aria-live="polite" hidden>
+            <div class="result" data-roof-result="mansard" hidden>
+              <span class="result__label">Нижние стропильные ноги</span>
+              <span class="result__value" id="lower-legs-count">0 шт.</span>
+            </div>
+            <div class="result" data-roof-result="mansard" hidden>
+              <span class="result__label">Верхние стропильные ноги</span>
+              <span class="result__value" id="upper-legs-count">0 шт.</span>
+            </div>
+            <div class="result" data-roof-result="mansard" hidden>
+              <span class="result__label">П-образная рама мансарды</span>
+              <span class="result__value result__value--text" id="mansard-frame-info">0 шт.</span>
+            </div>
+            <div class="result" data-roof-result="mansard" hidden>
+              <span class="result__label">Накладки на узлы излома</span>
+              <span class="result__value" id="bend-gussets-count">0 шт.</span>
+            </div>
+            <div class="result" data-roof-result="hip" hidden>
+              <span class="result__label">Накосные (диагональные) стропила</span>
+              <span class="result__value" id="hip-rafter-count">4 шт.</span>
+            </div>
+            <div class="result" data-roof-result="hip" hidden>
+              <span class="result__label">Коэффициент нарожников</span>
+              <span class="result__value" id="hip-factor-info">+15 % к объёму стропил</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="rafters-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel" aria-labelledby="truss-diagram-title">
+        <h2 class="panel__title" id="truss-diagram-title">Схема стропильной системы <span>2D-разрез</span></h2>
+        <svg id="truss-diagram" viewBox="0 0 700 430" font-family="Arial, Helvetica, sans-serif" style="display:block;width:100%;height:auto;max-width:820px;margin:0 auto" role="group" aria-labelledby="truss-svg-title truss-svg-desc"></svg>
+        <div class="hint-box" aria-live="polite">
+          <p id="truss-info-text">Схема обновляется по мере ввода параметров. Наведите или нажмите на элемент конструкции, чтобы увидеть пояснение.</p>
+        </div>
+      </section>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Пиломатериал по элементам <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Элемент</th>
+                <th class="col-note" scope="col">Сечение и расчёт</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="material-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого пиломатериала (с запасом 10 %)</td>
+                <td id="material-foot-total">0 м³</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Объём считается по сечению элемента, длине и количеству. Запас 10 % добавляется на подрезку и отходы.</p>
+          <p>Вес принимается по средней плотности хвойной древесины — около 500 кг/м³.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет количество стропильных ног по шагу, объём каждого элемента
+          по сечению и длине, добавляет запас и считает вес деревянной конструкции.
+        </p>
+
+        <h3>1. Количество стропильных ног</h3>
+        <code class="formula">Стропила = ⌈ Длина крыши / Шаг стропил ⌉ + 1</code>
+        <p>Количество считается для одного ската по длине крыши вдоль конька.</p>
+
+        <h3>2. Объём стропил</h3>
+        <code class="formula">V стропил = Кол-во × Длина ската × (Ширина × Высота сечения)</code>
+
+        <h3>3. Объём обрешётки</h3>
+        <code class="formula">Рядов = ⌈ Длина ската / Шаг обрешётки ⌉ + 1</code>
+        <code class="formula">V обрешётки = Рядов × Длина крыши × Сечение обрешётки</code>
+
+        <h3>4. Объём контробрешётки</h3>
+        <code class="formula">V контр = Кол-во стропил × Длина ската × Сечение контрбруса</code>
+
+        <h3>5. Доски 6 м и вес</h3>
+        <code class="formula">Доски = ⌈ (Σ V × 1,1) / V одной доски ⌉</code>
+        <code class="formula">Вес = Σ V × 500 кг/м³</code>
+        <p>
+          Объём одной доски 6 м зависит от сечения: 50×150 — 0,045 м³, 25×100 — 0,015 м³,
+          50×50 — 0,015 м³. Для точного количества доски учитывайте раскрой.
+        </p>
+
+        <h3>6. Канадская и финская схема стропил</h3>
+        <code class="formula">Канадская: коньковый прогон = Длина крыши; стойки = ⌈ Длина / 2,5 ⌉ + 1</code>
+        <code class="formula">Затяжки = Стропила × 2 × √(Длина ската² − Высота²)</code>
+        <code class="formula">Финская: фермы = Стропила; накладки = 4 × Фермы (300×300 мм)</code>
+        <code class="formula">Нижний пояс фермы = Фермы × 2 × √(Длина ската² − Высота²)</code>
+        <p>
+          Канадская схема — наслонные стропила с несущим коньковым прогоном (брус 50×200 мм),
+          подконьковыми стойками (100×100 мм, шаг 2,5 м) и затяжками (50×150 мм) по каждой паре стропил.
+          Финская схема — стропильные фермы на фанерных накладках ФСФ 12 мм или металлических зубчатых
+          пластинах (МЗП): по 4 накладки на ферму, нижний пояс — затяжка по ширине пролёта.
+          Высота в обеих схемах задаётся от перекрытия до конька.
+        </p>
+
+        <h3>7. Мансардная ломаная крыша и вальмовая крыша</h3>
+        <code class="formula">Нижние и верхние ноги = 2 × Стропила (на оба ската)</code>
+        <code class="formula">V ломаных стропил = Ножи × Длина ската × Сечение</code>
+        <code class="formula">П-образная рама = стойки + ригель (ширина комнаты) + 2 прогона по длине крыши</code>
+        <code class="formula">Накладки на узлы излома = 4 × Стропила (2 узла × 2 стороны)</code>
+        <code class="formula">Вальма: V стропил × 1,15 (укороченные нарожники) + 4 накосных стропила</code>
+        <p>
+          Для мансардной ломаной обрешётка и контробрешётка считаются по сумме длин нижнего и
+          верхнего скатов. Для вальмовой крыши объём стропил увеличивается на 15 % с учётом
+          укороченных нарожников, дополнительно учитываются 4 накосных стропила.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: сечения и шаг проверяйте по нагрузке и пролёту.</li>
+          <li>Добавьте ригели, ветровые связи и мауэрлат — они в расчёт не входят.</li>
+          <li>Для гибкой черепицы обрешётка сплошная, шаг не применяется.</li>
+          <li>Влажность древесины влияет на вес — сухая доска легче примерно на 15–20 %.</li>
+          <li>Финские фермы на МЗП требуют заводского или точного ручного прессования пластин.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-hip.html">Вальмовая</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="rafters-truss.html">Стропила</a> · <a href="gutters-drainage.html">Водосток</a> · <a href="siding-facade.html">Сайдинг</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

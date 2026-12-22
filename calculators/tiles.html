@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор плитки, клея и затирки — количество и стоимость | МастерРасчёт</title>
+  <meta name="description" content="Онлайн-калькулятор плитки, клея и затирки: площадь стен или пола с вычетом проёмов, плитки и упаковки, мешки клея по 25 кг, вес затирки для швов и итоговая стоимость.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/tiles.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Ремонт и отделка</a></li>
+        <li>Плитка и затирка</li>
+      </ol>
+      <h1>Калькулятор плитки, клея и затирки</h1>
+      <p class="page-head__lead">
+        Задайте площадь укладки или размеры стен и пола, размер плитки и шва — калькулятор
+        посчитает количество плиток и упаковок, мешки клея по 25 кг, вес затирки и итоговую
+        стоимость.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Поверхность и плитка <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Как задать площадь</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Способ задания площади">
+                <label class="mode-switch__option is-active" data-mode-option="area">
+                  <input type="radio" name="area-mode" value="area" checked>
+                  <span>Готовая площадь, м²</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="dims">
+                  <input type="radio" name="area-mode" value="dims">
+                  <span>Размеры стен / пола</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field field--wide" id="area-block">
+              <label for="surface-area">Площадь укладки, м²</label>
+              <div class="input-suffix">
+                <input id="surface-area" type="number" min="0" max="100000" step="0.01" value="12" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Укажите площадь уже с вычетом проёмов.</small>
+            </div>
+
+            <div id="dims-block" class="form-grid field--wide" hidden>
+              <div class="field field--wide">
+                <label for="surface-type">Что облицовываем</label>
+                <select id="surface-type">
+                  <option value="floor" selected>Пол — длина × ширина</option>
+                  <option value="walls">Стены — периметр × высота</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="room-length">Длина комнаты, м</label>
+                <input id="room-length" type="number" min="0" max="500" step="0.01" value="4" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="room-width">Ширина комнаты, м</label>
+                <input id="room-width" type="number" min="0" max="500" step="0.01" value="3" inputmode="decimal">
+              </div>
+              <div class="field" id="height-field" hidden>
+                <label for="room-height">Высота стен, м</label>
+                <input id="room-height" type="number" min="0" max="20" step="0.01" value="2.7" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="deduct-area">Вычет проёмов, м²</label>
+                <div class="input-suffix">
+                  <input id="deduct-area" type="number" min="0" max="100000" step="0.01" value="2" inputmode="decimal">
+                  <span>м²</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tile-length">Длина плитки, см</label>
+              <input id="tile-length" type="number" min="1" max="200" step="0.5" value="30" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="tile-width">Ширина плитки, см</label>
+              <input id="tile-width" type="number" min="1" max="200" step="0.5" value="30" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="joint-width">Ширина шва, мм</label>
+              <input id="joint-width" type="number" min="0" max="20" step="0.5" value="2" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="tile-thickness">Толщина плитки, мм</label>
+              <input id="tile-thickness" type="number" min="1" max="30" step="0.5" value="8" inputmode="decimal">
+              <small>Нужна для расчёта затирки.</small>
+            </div>
+
+            <div class="field">
+              <label for="adhesive-layer">Толщина слоя клея, мм</label>
+              <input id="adhesive-layer" type="number" min="1" max="30" step="0.5" value="6" inputmode="decimal">
+            </div>
+
+            <div class="field">
+              <label for="laying-method">Способ укладки</label>
+              <select id="laying-method">
+                <option value="straight" selected>Прямая — +5 %</option>
+                <option value="diagonal">Диагональ — +15 %</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="reserve-percent">Запас, %</label>
+              <div class="input-suffix">
+                <input id="reserve-percent" type="number" min="0" max="100" step="1" value="5" inputmode="decimal">
+                <span>%</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pack-area">Площадь упаковки плитки, м²</label>
+              <div class="input-suffix">
+                <input id="pack-area" type="number" min="0.1" max="50" step="0.01" value="1.44" inputmode="decimal">
+                <span>м²</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pack-price">Цена упаковки плитки, ₽</label>
+              <div class="input-suffix">
+                <input id="pack-price" type="number" min="0" max="1000000" step="1" value="1200" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="adhesive-price">Цена мешка клея 25 кг, ₽</label>
+              <div class="input-suffix">
+                <input id="adhesive-price" type="number" min="0" max="1000000" step="1" value="450" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="grout-price">Цена затирки, ₽/кг</label>
+              <div class="input-suffix">
+                <input id="grout-price" type="number" min="0" max="1000000" step="1" value="180" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Плиток всего</span>
+              <span class="result__value" id="tiles-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Упаковок плитки
+                <small class="result__note" id="packs-note">упаковка 0,00 м²</small>
+              </span>
+              <span class="result__value" id="packs-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Клей
+                <small class="result__note" id="adhesive-note">мешки по 25 кг</small>
+              </span>
+              <span class="result__value" id="adhesive-bags">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Затирка для швов</span>
+              <span class="result__value" id="grout-weight">0,00 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость плитки</span>
+              <span class="result__value" id="tiles-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость клея</span>
+              <span class="result__value" id="adhesive-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость затирки</span>
+              <span class="result__value" id="grout-cost">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общая стоимость</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает площадь поверхности, добавляет запас по способу укладки, делит на
+          площадь плитки и округляет вверх. Клей берётся по толщине слоя, затирка — по размеру
+          плитки и ширине шва.
+        </p>
+
+        <h3>1. Площадь поверхности</h3>
+        <code class="formula">Пол: S = Длина × Ширина − Вычет проёмов</code>
+        <code class="formula">Стены: S = 2 × (Длина + Ширина) × Высота − Вычет проёмов</code>
+
+        <h3>2. Площадь с запасом</h3>
+        <code class="formula">S с запасом = S × (1 + Запас, % / 100)</code>
+        <p>Прямая укладка — +5 %, диагональ — +15 %.</p>
+
+        <h3>3. Плитки и упаковки</h3>
+        <code class="formula">S плитки = Длина × Ширина / 10 000 (размеры в см)</code>
+        <code class="formula">Плитки = ⌈ S с запасом / S плитки ⌉</code>
+        <code class="formula">Упаковки = ⌈ S с запасом / Площадь упаковки ⌉</code>
+
+        <h3>4. Плиточный клей</h3>
+        <p>Норма принимается 1,5 кг/м² на каждый миллиметр слоя клея.</p>
+        <code class="formula">Клей, кг = S × Толщина слоя × 1,5</code>
+        <code class="formula">Мешки = ⌈ Клей / 25 ⌉</code>
+
+        <h3>5. Затирка для швов</h3>
+        <p>Классическая формула расхода затирки для плитки размером A × B (в см):</p>
+        <code class="formula">Расход = ((A + B) / (A × B)) × Шов × Толщина × 1,6 кг/м²</code>
+        <code class="formula">Затирка = Расход × S</code>
+
+        <h3>6. Стоимость</h3>
+        <code class="formula">Итого = Плитка + Клей + Затирка</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расход клея зависит от основания: на неровных стенах слой толще и клея больше.</li>
+          <li>Для крупноформатной плитки расход клея выше — берите запас 10–15 %.</li>
+          <li>Затирку для широких швов на улице берите эпоксидную — формула даёт ориентир по весу.</li>
+          <li>Проверьте фактическую площадь упаковки плитки на этикетке.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="tiles.html">Плитка и затирка</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

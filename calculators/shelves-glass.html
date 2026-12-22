@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Полки, стекло, зеркала и полкодержатели — калькулятор | МастерРасчёт</title>
+  <meta name="description" content="Калькулятор полок и остекления: проверка полки на прогиб по формуле балки, количество полкодержателей, площадь, периметр кромки, вес и стоимость стекла или зеркала в шкаф.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/shelves-glass.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Полки, стекло и зеркала</li>
+      </ol>
+      <h1>Полки, стекло, зеркала и полкодержатели</h1>
+      <p class="page-head__lead">
+        Проверьте полку на прогиб и подберите полкодержатели, либо рассчитайте площадь, периметр
+        кромки, вес и стоимость стекла или зеркала для шкафа.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Исходные данные <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Режим расчёта</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Режим расчёта">
+                <label class="mode-switch__option is-active" data-mode-option="shelf">
+                  <input type="radio" name="mode" value="shelf" checked>
+                  <span>Полки и проверка<br>на прогиб</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="glass">
+                  <input type="radio" name="mode" value="glass">
+                  <span>Стекло и зеркала<br>в шкафы</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Режим 1: полки -->
+            <div class="field" data-mode-block="shelf">
+              <label for="span-length">Длина пролёта полки, мм</label>
+              <input id="span-length" type="number" min="150" max="2400" step="10" value="800" inputmode="numeric">
+              <small>Расстояние между боковинами или опорами.</small>
+            </div>
+
+            <div class="field" data-mode-block="shelf">
+              <label for="shelf-depth">Глубина полки, мм</label>
+              <input id="shelf-depth" type="number" min="100" max="1200" step="10" value="280" inputmode="numeric">
+            </div>
+
+            <div class="field" data-mode-block="shelf">
+              <label for="shelf-count">Количество полок, шт.</label>
+              <input id="shelf-count" type="number" min="1" max="50" step="1" value="4" inputmode="numeric">
+            </div>
+
+            <div class="field" data-mode-block="shelf">
+              <label for="shelf-load">Нагрузка на 1 полку, кг</label>
+              <input id="shelf-load" type="number" min="0" max="200" step="1" value="10" inputmode="decimal">
+              <small>Одежда ~10, посуда ~25, книги ~40 кг.</small>
+            </div>
+
+            <div class="field field--wide" data-mode-block="shelf">
+              <label for="shelf-material">Материал и толщина полки</label>
+              <select id="shelf-material">
+                <option value="ldsp16" selected>ЛДСП 16 мм</option>
+                <option value="ldsp18">ЛДСП 18 мм</option>
+                <option value="ldsp25">ЛДСП 25 мм</option>
+                <option value="mdf16">МДФ 16 мм</option>
+                <option value="fanera18">Фанера 18 мм</option>
+                <option value="pine20">Массив сосны 20 мм</option>
+                <option value="pine40">Массив сосны 40 мм</option>
+                <option value="oak20">Массив дуба 20 мм</option>
+                <option value="oak40">Массив дуба 40 мм</option>
+                <option value="glass6">Стекло закалённое 6 мм</option>
+                <option value="glass8">Стекло закалённое 8 мм</option>
+              </select>
+              <small id="material-hint">ЛДСП 16 мм — модуль упругости E ≈ 3 000 МПа.</small>
+            </div>
+
+            <div class="field field--wide" data-mode-block="shelf">
+              <label for="holder-type">Тип полкодержателей</label>
+              <select id="holder-type">
+                <option value="standard" selected>Обычные «бочонки»</option>
+                <option value="locking">С фиксатором / усиленные</option>
+                <option value="suction">Для стекла с присоской</option>
+                <option value="concealed">Скрытые менсолодержатели</option>
+              </select>
+            </div>
+
+            <!-- Режим 2: стекло и зеркала -->
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="glass-width">Ширина, мм</label>
+              <input id="glass-width" type="number" min="50" max="3000" step="1" value="500" inputmode="numeric">
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="glass-height">Высота, мм</label>
+              <input id="glass-height" type="number" min="50" max="3000" step="1" value="700" inputmode="numeric">
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="glass-count">Количество, шт.</label>
+              <input id="glass-count" type="number" min="1" max="100" step="1" value="2" inputmode="numeric">
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="glass-thickness">Толщина</label>
+              <select id="glass-thickness">
+                <option value="4">4 мм</option>
+                <option value="5" selected>5 мм</option>
+                <option value="6">6 мм</option>
+                <option value="8">8 мм</option>
+              </select>
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="glass-type">Тип стекла</label>
+              <select id="glass-type">
+                <option value="clear" selected>Прозрачное</option>
+                <option value="satin">Матовое / сатинат</option>
+                <option value="tinted">Тонированное</option>
+                <option value="mirror">Зеркало серебро</option>
+              </select>
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="edge-type">Обработка кромки</label>
+              <select id="edge-type">
+                <option value="grinding" selected>Шлифовка</option>
+                <option value="polishing">Полировка</option>
+                <option value="facet">Фацет</option>
+              </select>
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="glass-price">Цена за 1 м², ₽</label>
+              <div class="input-suffix">
+                <input id="glass-price" type="number" min="0" max="100000" step="50" value="1800" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field" data-mode-block="glass" hidden>
+              <label for="edge-price">Цена кромки, ₽/пог. м</label>
+              <div class="input-suffix">
+                <input id="edge-price" type="number" min="0" max="10000" step="5" value="120" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+          </form>
+
+          <p class="status" id="calc-status" role="status"></p>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <!-- Режим 1 -->
+          <div class="results__grid" data-mode-block="shelf" aria-live="polite">
+            <div class="result">
+              <span class="result__label">
+                Прогноз прогиба
+                <small class="result__note" id="deflect-note">балка на двух опорах</small>
+              </span>
+              <span class="result__value" id="deflection">0,0 мм</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Статус полки</span>
+              <span class="result__value result__value--text" id="shelf-status-text">—</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Полкодержателей
+                <small class="result__note" id="holder-note">4 на полку + 10 %</small>
+              </span>
+              <span class="result__value" id="holders-total">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Максимальный пролёт при норме 2 мм</span>
+              <span class="result__value" id="max-span">0 мм</span>
+            </div>
+          </div>
+
+          <div class="deflect-meter" data-mode-block="shelf">
+            <div class="deflect-meter__scale">
+              <span class="deflect-meter__marker" id="deflect-marker" style="left: 0%"></span>
+            </div>
+            <div class="deflect-meter__labels">
+              <span>0 мм</span>
+              <span>2 мм — норма</span>
+              <span>4 мм</span>
+              <span>6 мм</span>
+            </div>
+          </div>
+
+          <!-- Режим 2 -->
+          <div class="results__grid" data-mode-block="glass" hidden aria-live="polite">
+            <div class="result">
+              <span class="result__label">Общая площадь</span>
+              <span class="result__value" id="glass-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Периметр обработки
+                <small class="result__note" id="glass-edge-note">шлифовка</small>
+              </span>
+              <span class="result__value" id="glass-perimeter">0,00 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Точный вес
+                <small class="result__note">стекло 2500 кг/м³</small>
+              </span>
+              <span class="result__value" id="glass-weight">0,00 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Стоимость материала
+                <small class="result__note" id="glass-material-note">с учётом типа</small>
+              </span>
+              <span class="result__value" id="glass-material-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость обработки кромки</span>
+              <span class="result__value" id="glass-edge-cost">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Итоговая стоимость</span>
+              <span class="result__value" id="glass-total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать расчёт</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel" id="scheme-shelf" aria-labelledby="scheme-shelf-title">
+        <h2 class="panel__title" id="scheme-shelf-title">Схема прогиба полки <span>вид спереди</span></h2>
+
+        <div class="scheme">
+          <svg viewBox="0 0 720 260" role="img" aria-labelledby="shelf-svg-title shelf-svg-desc">
+            <title id="shelf-svg-title">Схема прогиба полки под нагрузкой</title>
+            <desc id="shelf-svg-desc">Полка лежит на двух опорах, сверху показана равномерная нагрузка, красным пунктиром — увеличенный прогиб в центре.</desc>
+
+            <!-- Нагрузка -->
+            <g id="shelf-load-group"></g>
+
+            <!-- Полка без прогиба -->
+            <rect id="shelf-straight" class="scheme-shelf" x="80" y="120" width="560" height="14" rx="2"></rect>
+
+            <!-- Фактический прогиб -->
+            <path id="shelf-deflected" class="scheme-deflect" d="M80,134 Q360,134 640,134"></path>
+
+            <!-- Опоры -->
+            <rect class="scheme-support" x="68" y="134" width="24" height="42" rx="3"></rect>
+            <rect class="scheme-support" x="628" y="134" width="24" height="42" rx="3"></rect>
+            <text class="scheme-text scheme-text--muted" x="80" y="196" text-anchor="middle">опора</text>
+            <text class="scheme-text scheme-text--muted" x="640" y="196" text-anchor="middle">опора</text>
+
+            <!-- Прогиб в центре -->
+            <line id="shelf-deflect-line" class="scheme-dim" x1="360" y1="134" x2="360" y2="150"></line>
+            <text id="shelf-deflect-label" class="scheme-text" x="372" y="164">f = 0,0 мм</text>
+
+            <!-- Пролёт -->
+            <line class="scheme-dim" x1="80" y1="228" x2="640" y2="228"></line>
+            <line class="scheme-dim" x1="80" y1="222" x2="80" y2="234"></line>
+            <line class="scheme-dim" x1="640" y1="222" x2="640" y2="234"></line>
+            <text id="shelf-span-label" class="scheme-text scheme-text--muted" x="360" y="224" text-anchor="middle">пролёт 800 мм</text>
+
+            <text id="shelf-material-label" class="scheme-text" x="80" y="46">ЛДСП 16 мм</text>
+            <text id="shelf-load-label" class="scheme-text scheme-text--muted" x="80" y="102">нагрузка 10 кг</text>
+          </svg>
+          <p class="scheme__caption">
+            Прогиб показан с визуальным усилением — в реальности он в десятки раз меньше толщины полки.
+            Пунктиром отмечена нейтральная линия без нагрузки.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel" id="scheme-glass" aria-labelledby="scheme-glass-title" hidden>
+        <h2 class="panel__title" id="scheme-glass-title">Схема обработки кромки <span>вид с лица</span></h2>
+
+        <div class="scheme">
+          <svg viewBox="0 0 720 300" role="img" aria-labelledby="glass-svg-title glass-svg-desc">
+            <title id="glass-svg-title">Схема стеклянной детали с обработанной кромкой</title>
+            <desc id="glass-svg-desc">Прямоугольник стеклянной детали, по контуру выделена обработанная кромка, показаны размеры ширины и высоты.</desc>
+
+            <rect id="glass-panel" class="scheme-glass" x="200" y="40" width="240" height="220" rx="2"></rect>
+            <rect id="glass-edge" class="scheme-glass-edge" x="200" y="40" width="240" height="220" rx="2"></rect>
+
+            <text id="glass-center-label" class="scheme-text" x="320" y="145" text-anchor="middle">500 × 700 мм</text>
+            <text id="glass-type-label" class="scheme-text scheme-text--muted" x="320" y="166" text-anchor="middle">прозрачное, 5 мм</text>
+
+            <line class="scheme-dim" x1="200" y1="284" x2="440" y2="284"></line>
+            <line class="scheme-dim" x1="200" y1="278" x2="200" y2="290"></line>
+            <line class="scheme-dim" x1="440" y1="278" x2="440" y2="290"></line>
+            <text id="glass-width-label" class="scheme-text scheme-text--muted" x="320" y="280" text-anchor="middle">500 мм</text>
+
+            <line class="scheme-dim" x1="466" y1="40" x2="466" y2="260"></line>
+            <line class="scheme-dim" x1="460" y1="40" x2="472" y2="40"></line>
+            <line class="scheme-dim" x1="460" y1="260" x2="472" y2="260"></line>
+            <text id="glass-height-label" class="scheme-text scheme-text--muted" x="488" y="150" text-anchor="middle"
+                  transform="rotate(-90 488 150)">700 мм</text>
+
+            <text id="glass-perimeter-label" class="scheme-text scheme-text--muted" x="200" y="26">
+              обработка кромки по периметру
+            </text>
+          </svg>
+          <p class="scheme__caption">
+            Бирюзовым показан периметр обработки кромки. Фацет выполняется по лицевой кромке,
+            шлифовка и полировка — по всему контуру детали.
+          </p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Полка считается свободно опёртой балкой на двух опорах с равномерно распределённой
+          нагрузкой. Для стекла и зеркал считаются площадь, периметр обработки, точная масса
+          и стоимость с учётом типа стекла и обработки кромки.
+        </p>
+
+        <h3>1. Прогиб полки</h3>
+        <p>Линейная нагрузка и момент инерции сечения:</p>
+        <code class="formula">q = (m × g) / L, g = 9,81 м/с²</code>
+        <code class="formula">I = (глубина × толщина³) / 12</code>
+        <p>Максимальный прогиб в середине пролёта:</p>
+        <code class="formula">f = 5 × q × L⁴ / (384 × E × I)</code>
+
+        <h3>2. Модуль упругости материалов</h3>
+        <ul>
+          <li>ЛДСП — E ≈ 3 000 МПа, МДФ — 3 200 МПа (волокнистая структура даёт больший прогиб, чем у массива).</li>
+          <li>Фанера — 7 000 МПа, массив сосны — 9 000 МПа, массив дуба — 11 000 МПа.</li>
+          <li>Закалённое стекло — 70 000 МПа, но оно хрупкое: прогиб более 2 мм недопустим.</li>
+        </ul>
+
+        <h3>3. Статус полки</h3>
+        <code class="formula">f ≤ 2 мм → отлично · 2 &lt; f ≤ 4 мм → на грани · f &gt; 4 мм → опасно</code>
+        <p>
+          На грани и в опасной зоне помогает ребро жёсткости, промежуточная опора,
+          уменьшение пролёта или толщина 25 мм.
+        </p>
+
+        <h3>4. Максимальный допустимый пролёт</h3>
+        <p>Обратная задача к формуле прогиба при ограничении 2 мм:</p>
+        <code class="formula">L_max = ∛ (f × 384 × E × I) / (5 × m × g)</code>
+
+        <h3>5. Полкодержатели</h3>
+        <code class="formula">Держатели = ⌈ 4 × Количество полок × 1,1 ⌉</code>
+        <p>Для стеклянных полок берутся держатели с присоской, для полок без задней стенки — менсолодержатели.</p>
+
+        <h3>6. Стекло и зеркала</h3>
+        <code class="formula">S детали = (Ширина × Высота) / 1 000 000</code>
+        <code class="formula">Периметр = 2 × (Ширина + Высота) / 1000</code>
+        <code class="formula">Вес = S × (Толщина / 1000) × 2500 кг/м³</code>
+        <p>Коэффициент типа к цене за м²: прозрачное ×1,0, сатинат ×1,15, тонированное ×1,2, зеркало ×1,3.</p>
+        <code class="formula">Стоимость = S × Цена м² × Коэффициент + Периметр × Цена кромки</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Прогиб зависит от пролёта в четвёртой степени: уменьшить пролёт на 20 % — значит снизить прогиб почти вдвое.</li>
+          <li>Вес стекла критичен для навесной фурнитуры: лист 5 мм размером 500 × 700 мм весит около 4,4 кг.</li>
+          <li>Для полок длиннее 900 мм из ЛДСП 16 мм почти всегда нужно ребро или средняя опора.</li>
+          <li>Фацет дороже шлифовки и требует толщины не менее 5 мм.</li>
+          <li>Расчёт справочный: для несущих и стеклянных конструкций проверяйте данные производителя.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="shelves-glass.html">Полки, стекло и зеркала</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

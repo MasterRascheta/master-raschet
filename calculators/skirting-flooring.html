@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор плинтусов и линолеума / кварцвинила | МастерРасчёт</title>
+  <meta name="description" content="Калькулятор плинтусов и напольных покрытий: планки с запасом 7 %, соединители, углы и заглушки; линолеум в рулонах или кварцвинил SPC в упаковках с запасом и стоимостью.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/skirting-flooring.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Ремонт и отделка</a></li>
+        <li>Плинтусы и покрытие пола</li>
+      </ol>
+      <h1>Калькулятор плинтусов и линолеума / кварцвинила</h1>
+      <p class="page-head__lead">
+        Переключайтесь между расчётом плинтусов и напольного покрытия. Для плинтусов калькулятор
+        посчитает планки с запасом 7 %, соединители, углы и заглушки, для покрытия — полотнища
+        линолеума или упаковки кварцвинила с запасом и стоимостью.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Что считаем <span>шаг 1</span></h2>
+
+          <div class="field field--wide">
+            <span class="field__label">Режим расчёта</span>
+            <div class="mode-switch" role="radiogroup" aria-label="Режим расчёта">
+              <label class="mode-switch__option is-active" data-mode-option="skirting">
+                <input type="radio" name="calc-mode" value="skirting" checked>
+                <span>Плинтусы и фурнитура</span>
+              </label>
+              <label class="mode-switch__option" data-mode-option="flooring">
+                <input type="radio" name="calc-mode" value="flooring">
+                <span>Линолеум / кварцвинил</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="skirting-panel">
+            <form class="form-grid" id="skirting-form" onsubmit="return false;">
+              <div class="field field--wide">
+                <span class="field__label">Как задать длину стен</span>
+                <div class="mode-switch" role="radiogroup" aria-label="Способ задания длины стен">
+                  <label class="mode-switch__option is-active" data-skirting-option="dims">
+                    <input type="radio" name="skirting-mode" value="dims" checked>
+                    <span>Длина и ширина</span>
+                  </label>
+                  <label class="mode-switch__option" data-skirting-option="perimeter">
+                    <input type="radio" name="skirting-mode" value="perimeter">
+                    <span>Готовый периметр</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-grid field--wide" id="skirting-dims">
+                <div class="field">
+                  <label for="room-length">Длина комнаты, м</label>
+                  <input id="room-length" type="number" min="0" max="500" step="0.01" value="4" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="room-width">Ширина комнаты, м</label>
+                  <input id="room-width" type="number" min="0" max="500" step="0.01" value="3" inputmode="decimal">
+                </div>
+              </div>
+
+              <div class="field field--wide" id="skirting-perimeter" hidden>
+                <label for="skirting-perimeter">Периметр комнаты, м</label>
+                <div class="input-suffix">
+                  <input id="skirting-perimeter" type="number" min="0" max="1000" step="0.01" value="14" inputmode="decimal">
+                  <span>м</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="door-width">Ширина дверных проёмов, м</label>
+                <div class="input-suffix">
+                  <input id="door-width" type="number" min="0" max="1000" step="0.01" value="0.9" inputmode="decimal">
+                  <span>м</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="strip-length">Длина 1 планки</label>
+                <select id="strip-length">
+                  <option value="2.2">2,2 м</option>
+                  <option value="2.5" selected>2,5 м</option>
+                  <option value="2.7">2,7 м</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="inner-corners">Внутренних углов, шт.</label>
+                <input id="inner-corners" type="number" min="0" max="100" step="1" value="4" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="outer-corners">Наружных углов, шт.</label>
+                <input id="outer-corners" type="number" min="0" max="100" step="1" value="0" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="strip-price">Цена 1 планки, ₽</label>
+                <div class="input-suffix">
+                  <input id="strip-price" type="number" min="0" max="1000000" step="1" value="450" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="connector-price">Цена 1 элемента фурнитуры, ₽</label>
+                <div class="input-suffix">
+                  <input id="connector-price" type="number" min="0" max="1000000" step="1" value="120" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+                <small>Соединители, углы и заглушки считаются по одной цене.</small>
+              </div>
+            </form>
+          </div>
+
+          <div id="flooring-panel" hidden>
+            <form class="form-grid" id="flooring-form" onsubmit="return false;">
+              <div class="field">
+                <label for="fl-length">Длина комнаты, м</label>
+                <input id="fl-length" type="number" min="0" max="500" step="0.01" value="4" inputmode="decimal">
+              </div>
+
+              <div class="field">
+                <label for="fl-width">Ширина комнаты, м</label>
+                <input id="fl-width" type="number" min="0" max="500" step="0.01" value="3" inputmode="decimal">
+              </div>
+
+              <div class="field field--wide">
+                <span class="field__label">Что покупаем</span>
+                <div class="mode-switch" role="radiogroup" aria-label="Тип напольного покрытия">
+                  <label class="mode-switch__option is-active" data-floor-source="roll">
+                    <input type="radio" name="floor-source" value="roll" checked>
+                    <span>Линолеум в рулоне</span>
+                  </label>
+                  <label class="mode-switch__option" data-floor-source="pack">
+                    <input type="radio" name="floor-source" value="pack">
+                    <span>Кварцвинил в упаковках</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field" id="fl-roll-field">
+                <label for="roll-width">Ширина рулона линолеума, м</label>
+                <select id="roll-width">
+                  <option value="2.5">2,5 м</option>
+                  <option value="3" selected>3,0 м</option>
+                  <option value="3.5">3,5 м</option>
+                  <option value="4">4,0 м</option>
+                </select>
+              </div>
+
+              <div class="field" id="fl-pack-field" hidden>
+                <label for="pack-area">Площадь упаковки плитки, м²</label>
+                <div class="input-suffix">
+                  <input id="pack-area" type="number" min="0.1" max="50" step="0.01" value="2.2" inputmode="decimal">
+                  <span>м²</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="floor-reserve">Запас, %</label>
+                <div class="input-suffix">
+                  <input id="floor-reserve" type="number" min="0" max="100" step="1" value="10" inputmode="decimal">
+                  <span>%</span>
+                </div>
+              </div>
+
+              <div class="field" id="fl-unit-mode-field" hidden>
+                <label for="fl-unit-mode">Цена указана за</label>
+                <select id="fl-unit-mode">
+                  <option value="m2" selected>1 м² покрытия</option>
+                  <option value="pack">1 упаковку</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fl-unit-price">Цена упаковки, ₽</label>
+                <div class="input-suffix">
+                  <input id="fl-unit-price" type="number" min="0" max="1000000" step="1" value="1800" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fl-material-price">Цена 1 м² покрытия, ₽</label>
+                <div class="input-suffix">
+                  <input id="fl-material-price" type="number" min="0" max="1000000" step="1" value="650" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result" data-result-block="skirting">
+              <span class="result__label">
+                Длина плинтуса
+                <small class="result__note">с запасом 7 %</small>
+              </span>
+              <span class="result__value" id="skirting-length">0,00 м</span>
+            </div>
+            <div class="result" data-result-block="skirting">
+              <span class="result__label">Планок к покупке</span>
+              <span class="result__value" id="strips-count">0 шт.</span>
+            </div>
+            <div class="result" data-result-block="skirting">
+              <span class="result__label">Соединители</span>
+              <span class="result__value" id="connectors-count">0 шт.</span>
+            </div>
+            <div class="result" data-result-block="skirting">
+              <span class="result__label">Углы (внутр. + наружн.)</span>
+              <span class="result__value" id="corners-count">0 шт.</span>
+            </div>
+            <div class="result" data-result-block="skirting">
+              <span class="result__label">Заглушки</span>
+              <span class="result__value" id="caps-count">0 шт.</span>
+            </div>
+            <div class="result" data-result-block="skirting">
+              <span class="result__label">Стоимость планок</span>
+              <span class="result__value" id="skirting-cost">0 ₽</span>
+            </div>
+            <div class="result result--total" data-result-block="skirting">
+              <span class="result__label">Итого плинтусы и фурнитура</span>
+              <span class="result__value" id="skirting-total">0 ₽</span>
+            </div>
+
+            <div class="result" data-result-block="flooring" hidden>
+              <span class="result__label">Площадь комнаты</span>
+              <span class="result__value" id="floor-area">0,00 м²</span>
+            </div>
+            <div class="result" data-result-block="flooring" hidden>
+              <span class="result__label">
+                Площадь с запасом
+                <small class="result__note">с учётом подрезки</small>
+              </span>
+              <span class="result__value" id="floor-material">0,00 м²</span>
+            </div>
+            <div class="result" data-result-block="flooring" hidden>
+              <span class="result__label">
+                К покупке
+                <small class="result__note" id="floor-units-note">полотнищами</small>
+              </span>
+              <span class="result__value" id="floor-units">0 шт.</span>
+            </div>
+            <div class="result" data-result-block="flooring" hidden>
+              <span class="result__label">Стоимость покрытия</span>
+              <span class="result__value" id="floor-cost">0 ₽</span>
+            </div>
+            <div class="result result--total" data-result-block="flooring" hidden>
+              <span class="result__label">Итого покрытие пола</span>
+              <span class="result__value" id="floor-total">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Для плинтусов калькулятор берёт периметр без дверных проёмов, добавляет 7 % на подрезку
+          и углы и делит на длину планки. Для напольного покрытия площадь комнаты увеличивается
+          на запас, а затем переводится в полотнища линолеума или упаковки кварцвинила.
+        </p>
+
+        <h3>1. Длина плинтуса</h3>
+        <code class="formula">P = 2 × (Длина + Ширина) или готовый периметр</code>
+        <code class="formula">L плинтуса = (P − Ширина дверей) × 1,07</code>
+
+        <h3>2. Планки, соединители и фурнитура</h3>
+        <code class="formula">Планки = ⌈ L плинтуса / Длина планки ⌉</code>
+        <code class="formula">Соединители = ⌈ L / Длина планки ⌉ − 1</code>
+        <code class="formula">Углы = Внутренние + Наружные &nbsp;·&nbsp; Заглушки = 2</code>
+        <p>Заглушки ставятся по краям дверного проёма — по одной с каждой стороны.</p>
+
+        <h3>3. Стоимость плинтусов</h3>
+        <code class="formula">Итого = Планки × Цена планки + (Соединители + Углы + Заглушки) × Цена фурнитуры</code>
+
+        <h3>4. Площадь покрытия</h3>
+        <code class="formula">S = Длина × Ширина</code>
+        <code class="formula">S с запасом = S × (1 + Запас, % / 100)</code>
+
+        <h3>5. Линолеум в рулоне</h3>
+        <p>Количество полотнищ — это площадь с запасом, делённая на ширину рулона.</p>
+        <code class="formula">Полотнища = ⌈ S с запасом / Ширина рулона ⌉</code>
+        <code class="formula">Стоимость = Полотнища × Ширина рулона × Цена м²</code>
+
+        <h3>6. Кварцвинил в упаковках</h3>
+        <code class="formula">Упаковки = ⌈ S с запасом / Площадь упаковки ⌉</code>
+        <code class="formula">Стоимость = Упаковки × Цена упаковки (или Упаковки × Площадь × Цена м²)</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Линолеум режется цельным полотном: если ширина комнаты больше рулона, потребуется стык.</li>
+          <li>Для кварцвинила запас 10 % покрывает подрезку у стен и замковые соединения.</li>
+          <li>Соединители нужны только при стыке планок — в маленькой комнате их может не быть.</li>
+          <li>Цены на фурнитуру различаются: проверьте стоимость углов и заглушек отдельно.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="skirting-flooring.html">Плинтусы и покрытие</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

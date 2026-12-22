@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор водосточной системы: количество желобов и труб по 3 м, воронки, кронштейны желоба, хомуты трубы, соединители, заглушки и колена для скатов дома.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор водосточной системы — желоба, трубы, крепёж | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/gutters-drainage.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#roof-facade">Кровля и фасады</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#roof-facade">Кровля и фасады</a></li>
+        <li>Водосточная система</li>
+      </ol>
+      <h1>Калькулятор водосточной системы</h1>
+      <p class="page-head__lead">
+        Укажите длину карнизных свесов, высоту стен, количество скатов и углов, диаметр желоба и трубы.
+        Калькулятор посчитает желоба и трубы по 3 м, воронки, кронштейны, хомуты, соединители,
+        заглушки и колена.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры водостока <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="eaves-length">Длина карнизных свесов, м</label>
+              <div class="input-suffix">
+                <input id="eaves-length" type="number" min="1" max="300" step="0.5" value="20" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Суммарная длина всех карнизов с желобом.</small>
+            </div>
+
+            <div class="field">
+              <label for="wall-height">Высота стен до карниза, м</label>
+              <div class="input-suffix">
+                <input id="wall-height" type="number" min="1" max="20" step="0.1" value="4" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Длина водосточной трубы от желоба до земли.</small>
+            </div>
+
+            <div class="field">
+              <label for="slopes-count">Количество скатов, шт.</label>
+              <input id="slopes-count" type="number" min="1" max="10" step="1" value="2" inputmode="numeric">
+              <small>По одному стояку обычно на каждый скат.</small>
+            </div>
+
+            <div class="field">
+              <label for="diameter-set">Диаметр желоба / трубы</label>
+              <select id="diameter-set">
+                <option value="125/90" selected>125 / 90 мм</option>
+                <option value="150/100">150 / 100 мм</option>
+              </select>
+              <small>Для небольших крыш — 125/90, для больших — 150/100.</small>
+            </div>
+
+            <div class="field">
+              <label for="outer-corners">Внешние углы, шт.</label>
+              <input id="outer-corners" type="number" min="0" max="20" step="1" value="2" inputmode="numeric">
+              <small>Повороты желоба вокруг выступающих углов.</small>
+            </div>
+
+            <div class="field">
+              <label for="inner-corners">Внутренние углы, шт.</label>
+              <input id="inner-corners" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+              <small>Повороты во внутренних углах здания.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по водостоку <span>комплект</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Желоба по 3 м</span>
+              <span class="result__value" id="gutters-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Трубы по 3 м</span>
+              <span class="result__value" id="pipes-count">0 шт.</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Воронки</span>
+              <span class="result__value" id="funnels-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Кронштейны желоба</span>
+              <span class="result__value" id="brackets-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Хомуты трубы</span>
+              <span class="result__value" id="clamps-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Соединители желобов</span>
+              <span class="result__value" id="connectors-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Заглушки</span>
+              <span class="result__value" id="caps-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Колена</span>
+              <span class="result__value" id="elbows-count">0 шт.</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="gutters-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Комплектация водостока <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Элемент</th>
+                <th class="col-note" scope="col">Расчёт</th>
+                <th class="fasteners-col" scope="col">Количество</th>
+              </tr>
+            </thead>
+            <tbody id="gutters-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Всего элементов водостока</td>
+                <td id="gutters-foot-total">0 шт.</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Воронка ставится из расчёта одна на 10–12 м карниза. Кронштейны желоба — с шагом 600 мм, хомуты трубы — через 1,5–2 м.</p>
+          <p>Заглушки закрывают торцы желобов, колена соединяют желоб с трубой на фасаде.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор подбирает комплект водосточной системы по длине карнизов и высоте стен,
+          считает крепёж по нормативным шагам.
+        </p>
+
+        <h3>1. Желоба и трубы</h3>
+        <code class="formula">Желоба = ⌈ Длина свесов / 3 ⌉</code>
+        <code class="formula">Трубы = Воронки × ⌈ Высота стен / 3 ⌉</code>
+
+        <h3>2. Воронки</h3>
+        <code class="formula">Воронки = max(Скаты, ⌈ Длина свесов / 12 ⌉)</code>
+        <p>Одна воронка обслуживает 10–12 м карниза, минимум по одной на скат.</p>
+
+        <h3>3. Кронштейны и хомуты</h3>
+        <code class="formula">Кронштейны = ⌈ Длина свесов / 0,6 ⌉ + 1</code>
+        <code class="formula">Хомуты = Воронки × (⌈ Высота стен / 2 ⌉ + 1)</code>
+
+        <h3>4. Соединители, заглушки, колена</h3>
+        <code class="formula">Соединители = Желоба − Скаты</code>
+        <code class="formula">Заглушки = Скаты × 2</code>
+        <code class="formula">Колена = Воронки × 2</code>
+        <p>На каждый стояк нужны два колена — для перехода с желоба на трубу.</p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: схему стояков уточняйте по фасаду и проекту.</li>
+          <li>Для длинных карнизов добавьте компенсационные элементы на температурное расширение.</li>
+          <li>Диаметр 125/90 подходит для небольших крыш, 150/100 — для больших площадей.</li>
+          <li>Углы желоба (внешние и внутренние) закладываются по форме здания.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-hip.html">Вальмовая</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="rafters-truss.html">Стропила</a> · <a href="gutters-drainage.html">Водосток</a> · <a href="siding-facade.html">Сайдинг</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

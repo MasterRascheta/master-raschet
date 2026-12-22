@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расчёт масла, воска, лака и краски для фасадов — калькулятор расхода | МастерРасчёт</title>
+  <meta name="description" content="Онлайн-калькулятор расхода масла, воска, лака, эмали, морилки и грунта для фасадов и массива. Площадь по деталям, слои, рельеф, метод нанесения, запас, количество банок и стоимость.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/coatings-wood.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Масло, воск, лак и краска</li>
+      </ol>
+      <h1>Расчёт масла, воска, лака и краски для фасадов и массива</h1>
+      <p class="page-head__lead">
+        Укажите площадь или размеры деталей, выберите основу, рельеф и состав. Калькулятор
+        посчитает расход по слоям, добавит потери на метод нанесения и запас, а затем подберёт
+        количество банок и стоимость покрытия.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры покрытия <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Способ задания площади</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Способ задания площади">
+                <label class="mode-switch__option is-active">
+                  <input type="radio" name="area-mode" value="total" checked>
+                  <span>Общая площадь (м²)</span>
+                </label>
+                <label class="mode-switch__option">
+                  <input type="radio" name="area-mode" value="details">
+                  <span>По размерам деталей</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field field--wide" id="total-area-field">
+              <label for="total-area">Общая площадь под покрытие, м²</label>
+              <div class="input-suffix">
+                <input id="total-area" type="number" min="0" max="100000" step="0.01" value="10" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Площадь уже с учётом всех окрашиваемых сторон и кромок.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="material-base">Тип материала / основа</label>
+              <select id="material-base">
+                <option value="mdf_sanded" selected>МДФ шлифованный</option>
+                <option value="mdf_primed">МДФ грунтованный</option>
+                <option value="softwood">Массив хвойных пород (сосна/ель) — +20 %</option>
+                <option value="hardwood">Массив твёрдых пород (дуб, ясень, бук)</option>
+                <option value="plywood">Фанера / шпон</option>
+              </select>
+              <small id="material-note">Базовая впитываемость шлифованной плиты.</small>
+            </div>
+
+            <div class="field">
+              <label for="relief-type">Рельеф поверхности</label>
+              <select id="relief-type">
+                <option value="smooth" selected>Гладкая — коэффициент 1,00</option>
+                <option value="milled">С фрезеровкой / филёнчатый фасад — 1,25</option>
+                <option value="brushed">Реечный / брашированный массив — 1,35</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="composition-type">Тип состава</label>
+              <select id="composition-type">
+                <option value="oil_wax" selected>Масло с твёрдым воском</option>
+                <option value="oil_wood">Масло для дерева / столешниц</option>
+                <option value="lacquer">Лак мебельный полиуретановый / акриловый</option>
+                <option value="enamel">Эмаль / краска для фасадов</option>
+                <option value="stain">Морилка / бейц</option>
+                <option value="primer">Грунт-изолятор</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rate-input">Расход на 1-й слой</label>
+              <div class="input-suffix">
+                <input id="rate-input" type="number" min="0.1" max="5000" step="0.1" value="50" inputmode="decimal">
+                <span id="rate-unit">г/м²</span>
+              </div>
+              <small id="rate-note">Последующие слои: 30 г/м² (60 % от 1-го).</small>
+            </div>
+
+            <div class="field">
+              <label for="layers-count">Количество слоёв</label>
+              <select id="layers-count">
+                <option value="1">1 слой</option>
+                <option value="2" selected>2 слоя</option>
+                <option value="3">3 слоя</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="method-type">Метод нанесения</label>
+              <select id="method-type">
+                <option value="brush" selected>Кисть / валик — без потерь</option>
+                <option value="cloth">Ветошь / пад — +10 %</option>
+                <option value="spray">Краскопульт — +25 % на опыл</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="reserve-percent">Запас, %</label>
+              <div class="input-suffix">
+                <input id="reserve-percent" type="number" min="0" max="100" step="1" value="10" inputmode="decimal">
+                <span>%</span>
+              </div>
+              <small>На непрокрасы, впитывание и остаток на дне банки.</small>
+            </div>
+
+            <div class="field">
+              <label for="edge-thickness">Толщина деталей для кромок, мм</label>
+              <div class="input-suffix">
+                <input id="edge-thickness" type="number" min="1" max="100" step="0.5" value="20" inputmode="decimal">
+                <span>мм</span>
+              </div>
+              <small>Используется, если в таблице выбрана окраска кромок.</small>
+            </div>
+
+            <div class="field">
+              <label for="can-size">Объём / вес 1 банки</label>
+              <select id="can-size">
+                <option value="0.75" selected>0,75 кг</option>
+                <option value="1">1 кг</option>
+                <option value="2.5">2,5 кг</option>
+                <option value="5">5 кг</option>
+                <option value="custom">Свой вариант</option>
+              </select>
+            </div>
+
+            <div class="field" id="custom-can-field" hidden>
+              <label for="custom-can">Свой объём / вес банки</label>
+              <div class="input-suffix">
+                <input id="custom-can" type="number" min="0.01" max="1000" step="0.01" value="1" inputmode="decimal">
+                <span id="custom-can-unit">кг</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="can-price">Цена за банку, ₽</label>
+              <div class="input-suffix">
+                <input id="can-price" type="number" min="0" max="1000000" step="1" value="1500" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Чистая площадь</span>
+              <span class="result__value" id="net-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Приведённая площадь
+                <small class="result__note" id="reduced-note">рельеф ×1,00 · впитываемость ×1,00</small>
+              </span>
+              <span class="result__value" id="reduced-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Расход на 1-й слой</span>
+              <span class="result__value" id="first-layer">0,00 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                На последующие слои
+                <small class="result__note" id="next-layers-note">за 1 сл.</small>
+              </span>
+              <span class="result__value" id="next-layers">0,00 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Всего состава
+                <small class="result__note">с методом нанесения и запасом</small>
+              </span>
+              <span class="result__value" id="total-amount">0,00 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Банок к покупке</span>
+              <span class="result__value" id="cans-count">0 шт.</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Стоимость покрытия</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+          </div>
+          <p class="status" id="save-status" role="status"></p>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" id="details-panel" aria-labelledby="details-title" hidden>
+        <h2 class="panel__title" id="details-title">
+          Детали и окрашиваемые поверхности <span>шаг 2</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Название детали</th>
+                <th class="col-num" scope="col">Длина, мм</th>
+                <th class="col-num" scope="col">Ширина, мм</th>
+                <th class="col-qty" scope="col">Кол-во, шт.</th>
+                <th class="col-coating" scope="col">Окраска</th>
+                <th class="col-action" scope="col"><span class="visually-hidden">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="details-body"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button" id="add-row">+ Добавить строку</button>
+        </div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          «Стороны» — окрашиваемые пласти детали. «+ кромки» добавляет площадь торцов:
+          периметр × толщину из параметров × количество. Для двухсторонней окраски площадь
+          пласти удваивается.
+        </p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор переводит размеры деталей в квадратные метры, учитывает количество
+          окрашиваемых сторон и кромок, затем умножает площадь на коэффициенты рельефа и
+          впитываемости основы. Расход считается отдельно для первого и последующих слоёв,
+          после чего добавляются потери на метод нанесения и запас.
+        </p>
+
+        <h3>1. Чистая площадь по размерам деталей</h3>
+        <p>Для каждой строки площадь пласти и кромок считается отдельно, затем суммируется.</p>
+        <code class="formula">S пласти = (Длина × Ширина × Стороны × Кол-во) / 1 000 000</code>
+        <code class="formula">S кромок = (2 × (Длина + Ширина) × Толщина × Кол-во) / 1 000 000</code>
+        <code class="formula">S чистая = Σ (S пласти + S кромок)</code>
+
+        <h3>2. Приведённая площадь</h3>
+        <p>
+          Коэффициент рельефа учитывает фрезеровку и браширование, коэффициент основы —
+          повышенную впитываемость хвойных пород (+20 %).
+        </p>
+        <code class="formula">S приведённая = S чистая × K рельефа × K основы</code>
+        <code class="formula">K рельефа: гладкая 1,00 · фрезеровка 1,25 · браширование 1,35</code>
+        <code class="formula">K основы: хвоя 1,20 · остальные 1,00</code>
+
+        <h3>3. Расход по слоям</h3>
+        <p>
+          Базовый расход берётся из инструкции на банке. Для масла с твёрдым воском второй и
+          последующие слои считаются как 60 % от первого, для остальных составов — по базовому
+          расходу.
+        </p>
+        <code class="formula">Расход 1-го слоя = S приведённая × Расход 1-го слоя</code>
+        <code class="formula">Расход следующих = S приведённая × Расход следующих × (Слои − 1)</code>
+
+        <h3>4. Потери на метод нанесения и запас</h3>
+        <code class="formula">Итого = (Расход 1-го + Расход следующих) × K метода × (1 + Запас / 100)</code>
+        <p>
+          Кисть и валик принимаются без потерь, ветошь и пад — с коэффициентом 1,10,
+          краскопульт — 1,25 на опыл. Запас по умолчанию 10 %.
+        </p>
+
+        <h3>5. Количество банок и стоимость</h3>
+        <p>
+          Масса переводится в килограммы, объём — в литры. Количество банок округляется вверх
+          до целого, затем умножается на цену.
+        </p>
+        <code class="formula">Банки = ⌈ Итого / Объём или вес 1 банки ⌉</code>
+        <code class="formula">Стоимость = Банки × Цена за банку</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расход на банке может отличаться от реального: проверьте его на пробном образце.</li>
+          <li>Для торцов массива и фанеры впитывание выше — добавьте запас 10–20 %.</li>
+          <li>Масло с твёрдым воском часто наносят в 2 слоя, лак — в 2–3 слоя с межслойной шлифовкой.</li>
+          <li>Краскопульт даёт туман и потери, поэтому для него заложен коэффициент 1,25.</li>
+          <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="coatings-wood.html">Масло, воск, лак и краска</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="row-template">
+    <tr class="detail-row">
+      <td><input type="text" class="detail-name" value="" placeholder="Например, фасад" maxlength="80" aria-label="Название детали"></td>
+      <td><input type="number" class="detail-length" min="1" max="20000" step="1" value="600" inputmode="numeric" aria-label="Длина детали, мм"></td>
+      <td><input type="number" class="detail-width" min="1" max="20000" step="1" value="400" inputmode="numeric" aria-label="Ширина детали, мм"></td>
+      <td><input type="number" class="detail-qty" min="1" max="1000" step="1" value="1" inputmode="numeric" aria-label="Количество деталей"></td>
+      <td>
+        <select class="detail-coating" aria-label="Окраска сторон и кромок">
+          <option value="1">1 сторона</option>
+          <option value="2" selected>2 стороны</option>
+          <option value="1e">1 сторона + кромки</option>
+          <option value="2e">2 стороны + кромки</option>
+        </select>
+      </td>
+      <td><button class="btn-remove" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>
+    </tr>
+  </template>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

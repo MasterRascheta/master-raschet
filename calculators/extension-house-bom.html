@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Полная ведомость материалов на пристрой или каркасный дом: финская и канадская схема каркаса, пиломатериал по типоразмерам с запасом на каждый узел, утеплитель, плёнки со скотчем, сетка от грызунов, уголки, саморезы в кг и анкеры.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Полная ведомость материалов на пристрой или дом | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/extension-house-bom.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#frame-house">Каркасный дом</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#frame-house">Каркасный дом и фундамент</a></li>
+        <li>Ведомость материалов</li>
+      </ol>
+      <h1>Полная ведомость материалов на пристрой или дом</h1>
+      <p class="page-head__lead">
+        Укажите режим постройки, материал стен, финскую или канадскую схему каркаса, габариты
+        и сечения пиломатериала для каждого узла. Калькулятор соберёт таблицу закупки для стройбазы:
+        каждый типоразмер доски и бруска по хлыстам 6 м с индивидуальным запасом, утеплитель пола,
+        стен и потолка, плёнки со скотчем, оцинкованная сетка от грызунов и весь металлический крепёж.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Режим и геометрия <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Режим постройки</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Режим постройки">
+                <label class="mode-switch__option is-active" data-mode-option="house">
+                  <input type="radio" name="build-mode" value="house" checked>
+                  <span>Отдельный дом (4 стены)</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="extension">
+                  <input type="radio" name="build-mode" value="extension">
+                  <span>Пристрой (3 стены + узел стыка)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field field--wide">
+              <span class="field__label">Форма коробки</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Форма коробки">
+                <label class="mode-switch__option is-active" data-shape-option="rect">
+                  <input type="radio" name="box-shape" value="rect" checked>
+                  <span>Прямоугольник</span>
+                </label>
+                <label class="mode-switch__option" data-shape-option="l">
+                  <input type="radio" name="box-shape" value="l">
+                  <span>Г-образная</span>
+                </label>
+                <label class="mode-switch__option" data-shape-option="p">
+                  <input type="radio" name="box-shape" value="p">
+                  <span>П-образная</span>
+                </label>
+                <label class="mode-switch__option" data-shape-option="polygon">
+                  <input type="radio" name="box-shape" value="polygon">
+                  <span>Свободный многоугольник</span>
+                </label>
+              </div>
+              <small>Для эркеров и скошенных стен используйте свободный многоугольник с участками под 45°.</small>
+            </div>
+
+            <div class="field" id="l-cut-length-field" hidden>
+              <label for="l-cut-length">Вырез по длине, м</label>
+              <div class="input-suffix">
+                <input id="l-cut-length" type="number" min="0.5" max="29" step="0.1" value="2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Размер вырезанного угла Г-образной коробки по стороне длины.</small>
+            </div>
+
+            <div class="field" id="l-cut-width-field" hidden>
+              <label for="l-cut-width">Вырез по ширине, м</label>
+              <div class="input-suffix">
+                <input id="l-cut-width" type="number" min="0.5" max="29" step="0.1" value="2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Размер вырезанного угла Г-образной коробки по стороне ширины.</small>
+            </div>
+
+            <div class="field" id="p-notch-width-field" hidden>
+              <label for="p-notch-width">Ширина ниши, м</label>
+              <div class="input-suffix">
+                <input id="p-notch-width" type="number" min="0.5" max="29" step="0.1" value="2" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Ширина ниши П-образной коробки по стороне длины.</small>
+            </div>
+
+            <div class="field" id="p-notch-depth-field" hidden>
+              <label for="p-notch-depth">Глубина ниши, м</label>
+              <div class="input-suffix">
+                <input id="p-notch-depth" type="number" min="0.5" max="29" step="0.1" value="1.5" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Глубина ниши П-образной коробки по стороне ширины.</small>
+            </div>
+
+            <div class="field field--wide" id="polygon-field" hidden>
+              <span class="field__label">Участки контура</span>
+              <div id="polygon-rows"></div>
+              <button class="btn" type="button" id="polygon-add">Добавить участок</button>
+              <small>
+                Направления кратны 45°: 90° — прямые углы, 45° — эркеры и скошенные стены.
+                В режиме пристроя отметьте стену примыкания к дому. Контур замыкается автоматически.
+              </small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="wall-material">Материал стен</label>
+              <select id="wall-material">
+                <option value="frame" selected>Каркас (финская / канадская технология)</option>
+                <option value="timber">Брус</option>
+                <option value="block">Газобетон / блок</option>
+              </select>
+              <small>Для каркаса считаются стойки, обвязки и ригели; для бруса и блока — ряды кладки.</small>
+            </div>
+
+            <div class="field field--wide" id="frame-tech-field">
+              <span class="field__label">Схема каркаса</span>
+              <div class="mode-switch mode-switch--three" role="radiogroup" aria-label="Схема каркаса">
+                <label class="mode-switch__option is-active" data-tech-option="finnish">
+                  <input type="radio" name="frame-tech" value="finnish" checked>
+                  <span>Финская: одинарная обвязка + врезной ригель</span>
+                </label>
+                <label class="mode-switch__option" data-tech-option="canadian">
+                  <input type="radio" name="frame-tech" value="canadian">
+                  <span>Канадская: двойная обвязка + хедеры</span>
+                </label>
+              </div>
+              <small>Финская: одна верхняя обвязка и врезной ригель во всю стену. Канадская: двойная верхняя обвязка и хедеры над проёмами.</small>
+            </div>
+
+            <div class="field">
+              <label for="building-length">Длина, м</label>
+              <div class="input-suffix">
+                <input id="building-length" type="number" min="1" max="30" step="0.1" value="6" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Стена, к которой примыкает пристрой, идёт по этой стороне.</small>
+            </div>
+
+            <div class="field">
+              <label for="building-width">Ширина, м</label>
+              <div class="input-suffix">
+                <input id="building-width" type="number" min="1" max="30" step="0.1" value="4" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Лаги и балки перекрытия укладываются по ширине.</small>
+            </div>
+
+            <div class="field">
+              <label for="wall-height">Высота стен, м</label>
+              <div class="input-suffix">
+                <input id="wall-height" type="number" min="1.8" max="6" step="0.05" value="2.5" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От верха обвязки фундамента до низа перекрытия.</small>
+            </div>
+
+            <div class="field" id="joint-block" hidden>
+              <label for="joint-length">Стена дома в месте примыкания, м</label>
+              <div class="input-suffix">
+                <input id="joint-length" type="number" min="0" max="100" step="0.1" value="4" inputmode="decimal" readonly>
+                <span>м</span>
+              </div>
+              <small>Длина стены примыкания берётся из геометрии коробки: она вычитается из периметра стен, а по линии примыкания считается узел крепления к дому.</small>
+            </div>
+
+            <div class="field field--wide" id="attach-side-field" hidden>
+              <label for="attach-side">Стена примыкания к дому</label>
+              <select id="attach-side"></select>
+              <small>Выберите сторону коробки, которая примыкает к существующему дому.</small>
+            </div>
+
+            <div class="field" id="joint-block-2" hidden>
+              <label for="damp-seam">Демпферный шов (доска крепления к дому), м</label>
+              <div class="input-suffix">
+                <input id="damp-seam" type="number" min="1" max="30" step="0.1" value="4" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Доска крепления пристроя к дому с демпферной прокладкой; крепится анкерами.</small>
+            </div>
+
+            <div class="field">
+              <label for="stick-length">Длина хлыста, м</label>
+              <div class="input-suffix">
+                <input id="stick-length" type="number" min="2" max="12" step="0.5" value="6" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Стандартная доска и брус — 6 м.</small>
+            </div>
+          </form>
+
+          <h2 class="panel__title" id="timber-title">Пиломатериал <span>шаг 2</span></h2>
+
+          <div class="form-grid">
+            <span class="field__label field--wide">Обвязка фундамента</span>
+
+            <div class="field">
+              <label for="sill-th">Толщина, мм</label>
+              <div class="input-suffix">
+                <input id="sill-th" type="number" min="25" max="300" step="5" value="150" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sill-w">Ширина, мм</label>
+              <div class="input-suffix">
+                <input id="sill-w" type="number" min="25" max="300" step="5" value="150" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sill-waste">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="sill-waste" type="number" min="0" max="50" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+            </div>
+
+            <span class="field__label field--wide">Лаги пола</span>
+
+            <div class="field">
+              <label for="joist-th">Толщина, мм</label>
+              <div class="input-suffix">
+                <input id="joist-th" type="number" min="25" max="300" step="5" value="50" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="joist-w">Ширина, мм</label>
+              <div class="input-suffix">
+                <input id="joist-w" type="number" min="50" max="300" step="5" value="200" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="joist-waste">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="joist-waste" type="number" min="0" max="50" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+            </div>
+            <div class="field field--wide">
+              <label for="joist-step">Шаг лаг (просвет под утеплитель), мм</label>
+              <div class="input-suffix">
+                <input id="joist-step" type="number" min="300" max="1200" step="10" value="590" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>590 мм — просвет под утеплитель; шаг лаг равен просвету плюс толщина доски.</small>
+            </div>
+
+            <span class="field__label field--wide">Стены: каркас, брус или газобетон</span>
+
+            <div class="field" id="wall-th-field">
+              <label for="wall-th">Толщина, мм</label>
+              <div class="input-suffix">
+                <input id="wall-th" type="number" min="25" max="400" step="5" value="50" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field" id="wall-w-field">
+              <label for="wall-w">Ширина, мм</label>
+              <div class="input-suffix">
+                <input id="wall-w" type="number" min="50" max="400" step="5" value="150" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field" id="wall-waste-field">
+              <label for="wall-waste">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="wall-waste" type="number" min="0" max="50" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+            </div>
+            <div class="field field--wide" id="stud-step-field">
+              <label for="stud-step">Шаг стоек, мм</label>
+              <div class="input-suffix">
+                <input id="stud-step" type="number" min="300" max="1200" step="50" value="600" inputmode="numeric">
+                <span>мм</span>
+              </div>
+              <small>Для бруса и блока шаг не используется — считается число рядов.</small>
+            </div>
+
+            <div class="field" id="block-width-field" hidden>
+              <label for="block-width">Толщина газобетонного блока, мм</label>
+              <select id="block-width">
+                <option value="200">200 мм</option>
+                <option value="300">300 мм</option>
+                <option value="375">375 мм</option>
+                <option value="400">400 мм</option>
+              </select>
+              <small>Стандартный блок 600×250 мм; деревянный каркас стен для газобетона не считается.</small>
+            </div>
+            <div class="field field--wide" id="openings-field" hidden>
+              <label for="openings-area">Площадь окон и дверей, м²</label>
+              <div class="input-suffix">
+                <input id="openings-area" type="number" min="0" max="200" step="0.5" value="0" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Проёмы вычитаются из площади стен; блоки считаются с запасом 5 %.</small>
+            </div>
+
+            <span class="field__label field--wide">Балки потолочного перекрытия</span>
+
+            <div class="field">
+              <label for="beam-th">Толщина, мм</label>
+              <div class="input-suffix">
+                <input id="beam-th" type="number" min="25" max="300" step="5" value="50" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="beam-w">Ширина, мм</label>
+              <div class="input-suffix">
+                <input id="beam-w" type="number" min="50" max="300" step="5" value="200" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="beam-waste">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="beam-waste" type="number" min="0" max="50" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+            </div>
+            <div class="field field--wide">
+              <label for="beam-step">Шаг балок, мм</label>
+              <div class="input-suffix">
+                <input id="beam-step" type="number" min="300" max="1200" step="10" value="590" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+
+            <span class="field__label field--wide">Контрбрусок перекрёстного утепления и вентзазора</span>
+
+            <div class="field">
+              <label for="cross-th">Толщина, мм</label>
+              <div class="input-suffix">
+                <input id="cross-th" type="number" min="20" max="100" step="5" value="45" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cross-w">Ширина, мм</label>
+              <div class="input-suffix">
+                <input id="cross-w" type="number" min="20" max="100" step="5" value="45" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cross-waste">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="cross-waste" type="number" min="0" max="50" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="panel__title" id="insulation-title">Утепление <span>шаг 3</span></h2>
+
+          <div class="form-grid">
+            <span class="field__label field--wide">Утеплитель пола</span>
+            <div class="field">
+              <label for="ins-floor-th">Общая толщина, мм</label>
+              <div class="input-suffix">
+                <input id="ins-floor-th" type="number" min="50" max="400" step="10" value="200" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ins-floor-type">Материал</label>
+              <select id="ins-floor-type">
+                <option value="wool" selected>Минвата (600×1000 мм)</option>
+                <option value="eps">Пенополистирол ЭПС (580×1180 мм)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ins-floor-sheet">Толщина листа, мм</label>
+              <select id="ins-floor-sheet">
+                <option value="20">20 мм</option>
+                <option value="30">30 мм</option>
+                <option value="50" selected>50 мм</option>
+                <option value="80">80 мм</option>
+                <option value="100">100 мм</option>
+              </select>
+            </div>
+
+            <span class="field__label field--wide">Утеплитель стен</span>
+            <div class="field">
+              <label for="ins-wall-th">Общая толщина, мм</label>
+              <div class="input-suffix">
+                <input id="ins-wall-th" type="number" min="50" max="400" step="10" value="150" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ins-wall-type">Материал</label>
+              <select id="ins-wall-type">
+                <option value="wool" selected>Минвата (600×1000 мм)</option>
+                <option value="eps">Пенополистирол ЭПС (580×1180 мм)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ins-wall-sheet">Толщина листа, мм</label>
+              <select id="ins-wall-sheet">
+                <option value="20">20 мм</option>
+                <option value="30">30 мм</option>
+                <option value="50" selected>50 мм</option>
+                <option value="80">80 мм</option>
+                <option value="100">100 мм</option>
+              </select>
+            </div>
+
+            <span class="field__label field--wide">Утеплитель потолка</span>
+            <div class="field">
+              <label for="ins-ceiling-th">Общая толщина, мм</label>
+              <div class="input-suffix">
+                <input id="ins-ceiling-th" type="number" min="50" max="500" step="10" value="200" inputmode="numeric">
+                <span>мм</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ins-ceiling-type">Материал</label>
+              <select id="ins-ceiling-type">
+                <option value="wool" selected>Минвата (600×1000 мм)</option>
+                <option value="eps">Пенополистирол ЭПС (580×1180 мм)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ins-ceiling-sheet">Толщина листа, мм</label>
+              <select id="ins-ceiling-sheet">
+                <option value="20">20 мм</option>
+                <option value="30">30 мм</option>
+                <option value="50" selected>50 мм</option>
+                <option value="80">80 мм</option>
+                <option value="100">100 мм</option>
+              </select>
+            </div>
+            <div class="field field--wide">
+              <small>Слои считаются автоматически: ⌈ Общая толщина / Толщина листа ⌉. Пачка минваты — 0,36 м³,
+              пачка ЭПС — 0,3 м³, плёнки — рулон 70 м², скотч — ролик 25 м,
+              сетка от грызунов — рулон 1 × 15 м (ячейка 6×6 мм).</small>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги ведомости <span>с запасом</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result result--total">
+              <span class="result__label">Пиломатериал всего</span>
+              <span class="result__value" id="total-lumber">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Хлыстов 6 м</span>
+              <span class="result__value" id="total-sticks">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Утеплитель</span>
+              <span class="result__value" id="insulation-total">0 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Пачек утеплителя</span>
+              <span class="result__value" id="insulation-packs">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Пароизоляция</span>
+              <span class="result__value" id="vapor-total">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Мембрана</span>
+              <span class="result__value" id="membrane-total">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Сетка от грызунов</span>
+              <span class="result__value" id="mesh-total">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Саморезы и анкеры</span>
+              <span class="result__value result__value--text" id="fasteners-total">0 шт.</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="bom-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel" aria-labelledby="scheme-title">
+        <h2 class="panel__title" id="scheme-title">2D-схема постройки и узла утепления <span>в реальном времени</span></h2>
+
+        <div class="scheme-tabs" role="tablist" aria-label="Вид схемы">
+          <button class="scheme-tab is-active" type="button" role="tab" id="scheme-tab-plan"
+                  aria-controls="scheme-panel-plan" aria-selected="true" data-scheme-tab="plan">
+            План коробки / пристроя
+          </button>
+          <button class="scheme-tab" type="button" role="tab" id="scheme-tab-pie"
+                  aria-controls="scheme-panel-pie" aria-selected="false" data-scheme-tab="pie">
+            Пирог утепления и защиты
+          </button>
+        </div>
+
+        <div class="scheme" id="scheme-panel-plan" role="tabpanel" aria-labelledby="scheme-tab-plan">
+          <svg id="bom-plan-svg" class="scheme-svg" viewBox="0 0 640 420" role="img"
+               aria-label="План постройки: стены, габаритные размеры и линия примыкания к дому"></svg>
+          <p class="scheme__caption" id="bom-plan-caption">
+            Схема обновляется по введённым размерам: для дома — 4 стены, для пристроя — 3 стены и демпферный шов.
+          </p>
+        </div>
+
+        <div class="scheme" id="scheme-panel-pie" role="tabpanel" aria-labelledby="scheme-tab-pie" hidden>
+          <svg id="bom-pie-svg" class="scheme-svg" viewBox="0 0 640 460" role="img"
+               aria-label="Поперечный разрез стены и перекрытия: слои утепления и защиты"></svg>
+          <p class="scheme__caption" id="bom-pie-caption">
+            Разрез показывает слои из расчёта: стойка или брус, утеплитель, пароизоляцию, ветрозащиту, контрбрусок и сетку.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Ведомость закупки <span>по группам</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Позиция</th>
+                <th class="col-note" scope="col">Типоразмер и расчёт</th>
+                <th class="fasteners-col" scope="col">Количество</th>
+              </tr>
+            </thead>
+            <tbody id="bom-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого пиломатериала с запасом</td>
+                <td id="bom-foot-total">0 м³</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Количество хлыстов считается по общей длине каждого типоразмера с заданным запасом на подрезку.</p>
+          <p>Плёнки, сетка и утеплитель округляются вверх до целых рулонов, пачек и упаковок.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Ведомость собирается из геометрии здания: периметр стен, площади пола, стен и потолка.
+          Каждый типоразмер пиломатериала считается отдельно, поэтому таблицу можно использовать
+          как список закупки в магазине.
+        </p>
+
+        <h3>1. Периметр стен</h3>
+        <code class="formula">Периметр = 2 × (Длина + Ширина) — отдельный дом</code>
+        <code class="formula">Периметр = Длина + 2 × Ширина — пристрой (стена примыкания вычтена)</code>
+        <p>
+          В режиме пристроя к периметру добавляется узел стыка: обвязка по линии примыкания
+          и стойки с шагом, принятым для стен.
+        </p>
+        <p>
+          Форма коробки может быть прямоугольной, Г-образной, П-образной или задаваться свободным
+          многоугольником по участкам с направлениями 90° и 45° (для эркеров). Площадь пола и
+          потолка считается по фактическому контуру, а стена примыкания к дому исключается из
+          периметра возводимых стен.
+        </p>
+        <code class="formula">Площадь пола = площадь многоугольника по координатам вершин (формула Гаусса)</code>
+        <code class="formula">Угловые стойки (каркас) = наружные 90° + внутренние 270° + тупые (45°)</code>
+        <code class="formula">При углах 45°: запас стен и утеплителя стен = базовый + 5 %</code>
+
+        <h3>2. Пиломатериал и запас по узлам</h3>
+        <code class="formula">Лаги = ⌈ Длина / Шаг ⌉ + 1, длина каждой = Ширина</code>
+        <code class="formula">Стойки = ⌈ Периметр / Шаг стоек ⌉ + 1, длина каждой = Высота стен</code>
+        <code class="formula">Ряды бруса = ⌈ Высота стен / Высота венца ⌉</code>
+        <code class="formula">L типоразмера = Σ длин × (1 + Запас узла / 100)</code>
+        <code class="formula">Хлысты = ⌈ L типоразмера / Длина хлыста ⌉</code>
+        <code class="formula">V = L × (Толщина × Ширина) / 1 000 000</code>
+        <p>
+          Запас на подрезку задаётся отдельно для каждого узла: обвязка, лаги, стены, балки
+          и контрбрусок. Для бруса и блока высота ряда принимается по большей стороне сечения.
+          Брусок 45×45 мм идёт на обрешётку вентзазора с шагом 600 мм по высоте стен
+          и перекрёстные перемычки: одна перемычка 0,6 м на каждые 1,2 м² пола и потолка.
+        </p>
+
+        <h3>3. Финская и канадская схема каркаса</h3>
+        <code class="formula">Финская: стойки + 1 верхняя обвязка + врезной ригель по периметру</code>
+        <code class="formula">Канадская: стойки + 2 верхние обвязки + хедеры над проёмами</code>
+        <p>
+          Финская технология экономит лес на обвязке, но требует врезного ригеля во всю стену.
+          Канадская добавляет вторую доску верхней обвязки и хедеры над каждым проёмом
+          (по 2 × 1,2 м доски на проём), зато стойки ставятся на общую нижнюю обвязку.
+        </p>
+
+        <h3>4. Утеплитель</h3>
+        <code class="formula">V = Площадь × Толщина / 1000</code>
+        <code class="formula">Пачки = ⌈ V / 0,36 м³ ⌉</code>
+
+        <h3>5. Плёнки, скотч и сетка</h3>
+        <code class="formula">Пароизоляция = (Стены + Потолок) × 1,15</code>
+        <code class="formula">Мембрана = Стены × 1,15</code>
+        <code class="formula">Рулоны = ⌈ Площадь / 70 м² ⌉</code>
+        <code class="formula">Скотч = (Пароизоляция + Мембрана) / 1,5 м, ролики по 25 м</code>
+        <code class="formula">Сетка = Площадь цокольного перекрытия × 1,1, рулоны 1 × 15 м (15 м²)</code>
+        <p>
+          Запас 15 % на плёнках покрывает нахлёсты 100–150 мм; ширина рулона плёнки принята 1,5 м.
+          Оцинкованная сварная сетка с ячейкой 6×6 мм закрывает весь цоколь от грызунов.
+        </p>
+
+        <h3>6. Крепёж</h3>
+        <code class="formula">Опоры бруса = 2 × (Лаги + Балки)</code>
+        <code class="formula">Уголки = 2 × Узлы обвязки + 2 × Стойки (+ узел пристроя)</code>
+        <code class="formula">Саморезы = 8 шт. на стойку, лагу и балку; масса ≈ 0,05 кг/шт.</code>
+        <code class="formula">Анкеры = 2 шт. на узел примыкания пристроя к дому</code>
+        <p>
+          В режиме пристроя по линии примыкания считается демпферный шов: доска крепления
+          к дому с демпферной прокладкой, длина которой задаётся отдельно.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: сечения, шаг и крепёж проверяйте по нагрузке и проекту.</li>
+          <li>Окна и двери не вычитаются — добавляйте запас по факту проёмов.</li>
+          <li>Фундамент, кровля, отделка и паробарьер под полом в ведомость не входят.</li>
+          <li>Для канадской технологии шаг стоек 600 мм, для финской часто 590–610 мм под плиту 50 мм.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="rafters-truss.html">Стропила</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="timber-volume.html">Кубатура</a> · <a href="extension-house-bom.html">Ведомость материалов</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

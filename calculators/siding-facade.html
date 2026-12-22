@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор сайдинга и фасадных панелей: чистая площадь фасада с вычетом проёмов, количество панелей с запасом, метраж стартовой, финишной и J-профиля, наружных и внутренних углов.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор сайдинга и фасадных панелей — площадь, панели, профили | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/siding-facade.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../index.html#roof-facade">Кровля и фасады</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#roof-facade">Кровля и фасады</a></li>
+        <li>Сайдинг и фасадные панели</li>
+      </ol>
+      <h1>Калькулятор сайдинга и фасадных панелей</h1>
+      <p class="page-head__lead">
+        Укажите периметр и высоту стен, площадь фронтонов и проёмов, тип материала,
+        полезную площадь панели и запас. Калькулятор посчитает чистую площадь фасада,
+        количество панелей и метраж профилей и углов.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры фасада <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="wall-perimeter">Периметр стен дома, м</label>
+              <div class="input-suffix">
+                <input id="wall-perimeter" type="number" min="4" max="500" step="0.5" value="36" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Сумма длин всех наружных стен.</small>
+            </div>
+
+            <div class="field">
+              <label for="wall-height">Высота стен, м</label>
+              <div class="input-suffix">
+                <input id="wall-height" type="number" min="1" max="20" step="0.1" value="3" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От цоколя до карниза.</small>
+            </div>
+
+            <div class="field">
+              <label for="gable-area">Площадь фронтонов, м²</label>
+              <div class="input-suffix">
+                <input id="gable-area" type="number" min="0" max="500" step="0.5" value="0" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Суммарно по всем фронтонам, если есть.</small>
+            </div>
+
+            <div class="field">
+              <label for="openings-area">Площадь окон и дверей, м²</label>
+              <div class="input-suffix">
+                <input id="openings-area" type="number" min="0" max="500" step="0.5" value="12" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Вычитается из площади фасада.</small>
+            </div>
+
+            <div class="field">
+              <label for="material-type">Тип материала</label>
+              <select id="material-type">
+                <option value="vinyl" selected>Виниловый сайдинг</option>
+                <option value="metal">Металлосайдинг</option>
+                <option value="panel">Фасадные панели</option>
+              </select>
+              <small>Влияет на подписи и нормы профилей.</small>
+            </div>
+
+            <div class="field">
+              <label for="panel-area">Полезная площадь 1 панели, м²</label>
+              <div class="input-suffix">
+                <input id="panel-area" type="number" min="0.1" max="10" step="0.01" value="0.85" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Уточните по упаковке производителя.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="reserve-percent">Запас на подрезку, %</label>
+              <div class="input-suffix">
+                <input id="reserve-percent" type="number" min="0" max="30" step="1" value="12" inputmode="numeric">
+                <span>%</span>
+              </div>
+              <small>Обычно 10–12 % на подрезку и углы.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по фасаду <span>с запасом</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Площадь стен</span>
+              <span class="result__value" id="wall-area">0 м²</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Чистая площадь фасада</span>
+              <span class="result__value" id="net-area">0 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Количество панелей с запасом</span>
+              <span class="result__value" id="panels-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стартовый профиль</span>
+              <span class="result__value" id="start-profile">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Финишный профиль</span>
+              <span class="result__value" id="finish-profile">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">J-профиль</span>
+              <span class="result__value" id="j-profile">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Наружные / внутренние углы</span>
+              <span class="result__value" id="corners-count">0 / 0 шт.</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="facade-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Расчёт материалов <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Показатель</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Значение</th>
+              </tr>
+            </thead>
+            <tbody id="facade-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Площадь фасада с запасом</td>
+                <td id="facade-foot-total">0 м²</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Чистая площадь = площадь стен + фронтоны − проёмы. Панели считаются с запасом на подрезку и углы.</p>
+          <p>Стартовый и финишный профиль идут по периметру, J-профиль — на откосы проёмов и подшивку свесов.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет площадь фасада за вычетом проёмов, количество панелей
+          с запасом и метраж профилей по периметру и проёмам.
+        </p>
+
+        <h3>1. Площадь стен и чистая площадь</h3>
+        <code class="formula">S стен = Периметр × Высота</code>
+        <code class="formula">S чистая = S стен + Фронтоны − Проёмы</code>
+
+        <h3>2. Количество панелей</h3>
+        <code class="formula">Панели = ⌈ S чистая × (1 + запас / 100) / S панели ⌉</code>
+
+        <h3>3. Стартовый и финишный профиль</h3>
+        <code class="formula">Стартовый = Периметр</code>
+        <code class="formula">Финишный = Периметр</code>
+        <p>Профили идут по низу и верху фасада по всему периметру стен.</p>
+
+        <h3>4. J-профиль</h3>
+        <code class="formula">J-профиль = Периметр + 2 × (4 × √S проёмов)</code>
+        <p>
+          J-профиль обрамляет откосы проёмов и подшивку свесов. Периметр проёмов
+          оценивается по их площади как сторона квадрата.
+        </p>
+
+        <h3>5. Углы</h3>
+        <p>
+          Для типового прямоугольного дома принимается 4 наружных угла и 0 внутренних.
+          При сложной форме здания уточните количество по фасаду.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт справочный: полезную площадь панели берите из упаковки.</li>
+          <li>Для фронтонов и сложных форм увеличьте запас до 15 %.</li>
+          <li>Добавьте наличники, отливы и вентиляционные решётки — они не входят в расчёт.</li>
+          <li>Металлосайдинг и панели режутся иначе — учитывайте отходы раскроя.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="roof-gable.html">Кровля</a> · <a href="roof-hip.html">Вальмовая</a> · <a href="roof-mansard.html">Мансарда</a> · <a href="rafters-truss.html">Стропила</a> · <a href="gutters-drainage.html">Водосток</a> · <a href="siding-facade.html">Сайдинг</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

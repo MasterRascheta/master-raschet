@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кубатура, вес и стоимость массива дерева — калькулятор | МастерРасчёт</title>
+  <meta name="description" content="Онлайн-калькулятор кубатуры пиломатериала: объём доски или бруса, количество по нужному объёму, площадь поверхности, примерный вес по породе и стоимость с запасом на обрезки.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/timber-volume.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Кубатура массива дерева</li>
+      </ol>
+      <h1>Кубатура, вес и стоимость массива дерева</h1>
+      <p class="page-head__lead">
+        Посчитайте объём досок и брусков, количество по нужному объёму, площадь поверхности
+        для лака или масла, примерный вес по породе и итоговую стоимость с запасом на обрезки.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры пиломатериала <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Режим расчёта</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Режим расчёта">
+                <label class="mode-switch__option is-active" data-mode-option="qty">
+                  <input type="radio" name="mode" value="qty" checked>
+                  <span>По количеству<br>досок/брусков</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="volume">
+                  <input type="radio" name="mode" value="volume">
+                  <span>По нужному<br>объёму в м³</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="thickness">Толщина, мм</label>
+              <input id="thickness" type="number" min="1" max="2000" step="1" value="50" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="width">Ширина, мм</label>
+              <input id="width" type="number" min="1" max="2000" step="1" value="150" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="length">Длина, мм</label>
+              <input id="length" type="number" min="1" max="12000" step="1" value="6000" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="species">Порода дерева (сухая 8–12 %)</label>
+              <select id="species">
+                <option value="pine" selected>Сосна — ~500 кг/м³</option>
+                <option value="birch">Берёза — ~650 кг/м³</option>
+                <option value="beech">Бук — ~680 кг/м³</option>
+                <option value="oak">Дуб — ~700 кг/м³</option>
+                <option value="ash">Ясень — ~700 кг/м³</option>
+                <option value="larch">Лиственница — ~660 кг/м³</option>
+              </select>
+            </div>
+
+            <div class="field" id="field-qty">
+              <label for="qty">Количество, шт.</label>
+              <input id="qty" type="number" min="1" max="100000" step="1" value="20" inputmode="numeric">
+            </div>
+
+            <div class="field" id="field-volume" hidden>
+              <label for="volume">Нужный объём, м³</label>
+              <input id="volume" type="number" min="0.0001" max="1000" step="0.0001" value="0.5" inputmode="decimal">
+              <small>Калькулятор округлит количество штук вверх.</small>
+            </div>
+
+            <div class="field">
+              <label for="price">Цена за 1 м³, ₽</label>
+              <div class="input-suffix">
+                <input id="price" type="number" min="0" max="10000000" step="1" value="15000" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="waste">Запас на обрезки, %</label>
+              <div class="input-suffix">
+                <input id="waste" type="number" min="0" max="100" step="1" value="10" inputmode="decimal">
+                <span>%</span>
+              </div>
+              <small>По умолчанию 10 % — на подрезку и дефекты.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Объём 1 штуки</span>
+              <span class="result__value" id="volume-one">0,000 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Общий объём с запасом
+                <small class="result__note" id="pieces-note">штук к покупке: 0</small>
+              </span>
+              <span class="result__value" id="volume-total">0,000 м³</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Площадь поверхности
+                <small class="result__note">полная поверхность купленных штук</small>
+              </span>
+              <span class="result__value" id="surface-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Примерный общий вес
+                <small class="result__note" id="weight-note">Сосна · 500 кг/м³</small>
+              </span>
+              <span class="result__value" id="weight-total">0 кг</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость 1 штуки</span>
+              <span class="result__value" id="cost-one">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Общая стоимость</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="usage">
+            <div class="usage__head">
+              <span>Полезный объём и запас</span>
+              <strong id="usage-percent">0 %</strong>
+            </div>
+            <div class="usage-bar" role="img" aria-label="Соотношение полезного объёма и запаса">
+              <span class="usage-bar__parts" id="usage-parts"></span>
+              <span class="usage-bar__waste" id="usage-waste"></span>
+            </div>
+            <div class="usage__legend">
+              <span><i class="legend-dot legend-dot--parts"></i> Нужно: <b id="usage-parts-value">0,000 м³</b></span>
+              <span><i class="legend-dot legend-dot--waste"></i> Запас: <b id="usage-waste-value">0,000 м³</b></span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+          </div>
+          <p class="status" id="save-status" role="status"></p>
+        </aside>
+      </div>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор переводит размеры пиломатериала из миллиметров в метры, считает объём
+          одной штуки, добавляет запас на обрезки и округляет количество штук вверх. Вес
+          оценивается по средней плотности сухой (8–12 %) древесины выбранной породы.
+        </p>
+
+        <h3>1. Объём одной штуки</h3>
+        <code class="formula">V штуки = (Толщина, мм × Ширина, мм × Длина, мм) / 1 000 000 000</code>
+
+        <h3>2. Количество штук с запасом</h3>
+        <p>В режиме «по количеству» запас увеличивает число закупаемых штук:</p>
+        <code class="formula">Штук = ⌈ Количество × (1 + Запас, % / 100) ⌉</code>
+        <p>В режиме «по объёму» сначала добавляется запас к нужному объёму, затем считается число штук:</p>
+        <code class="formula">Штук = ⌈ (Объём × (1 + Запас, % / 100)) / V штуки ⌉</code>
+
+        <h3>3. Общий объём с запасом</h3>
+        <code class="formula">V общий = Штук × V штуки</code>
+
+        <h3>4. Площадь поверхности</h3>
+        <p>Считается полная поверхность всех купленных штук — удобно для расчёта лака, масла или краски.</p>
+        <code class="formula">S штуки = 2 × (Т × Ш + Т × Д + Ш × Д) / 1 000 000</code>
+        <code class="formula">S общая = Штук × S штуки</code>
+
+        <h3>5. Примерный вес</h3>
+        <p>Плотность берётся средняя для сухой древесины (влажность 8–12 %). Для сырого леса вес выше.</p>
+        <code class="formula">Вес = V общий × Плотность породы</code>
+
+        <h3>6. Стоимость</h3>
+        <code class="formula">Цена 1 штуки = V штуки × Цена за 1 м³</code>
+        <code class="formula">Общая стоимость = V общий × Цена за 1 м³</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Плотность — справочная: у разных пород и партий она отличается на 5–10 %.</li>
+          <li>Вес считается по закупленному объёму, включая запас на обрезки.</li>
+          <li>Площадь поверхности указана для всех сторон. Для одностороннего покрытия разделите её на 2.</li>
+          <li>Расчёт не заменяет проект: учитывайте сортность, сучковатость и влажность материала.</li>
+          <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="timber-volume.html">Кубатура дерева</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

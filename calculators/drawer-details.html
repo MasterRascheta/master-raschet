@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Деталировка выдвижных ящиков — калькулятор раскроя | МастерРасчёт</title>
+  <meta name="description" content="Калькулятор деталировки выдвижных ящиков: размеры боковин, передней и задней стенок, дна ДВП/ХДФ, рекомендуемая длина направляющих и карта раскроя с кромкованием.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/drawer-details.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Деталировка ящиков</li>
+      </ol>
+      <h1>Деталировка выдвижных ящиков</h1>
+      <p class="page-head__lead">
+        Введите размеры проёма корпуса, выберите направляющие и толщину материала — калькулятор
+        посчитает рекомендуемую длину направляющих, размеры всех деталей ящика и кромкование.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры корпуса <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="opening-width">Внутренняя ширина проёма, мм</label>
+              <input id="opening-width" type="number" min="100" max="5000" step="1" value="800" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="opening-height">Высота проёма корпуса, мм</label>
+              <input id="opening-height" type="number" min="50" max="3000" step="1" value="200" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="body-depth">Глубина корпуса, мм</label>
+              <input id="body-depth" type="number" min="100" max="1500" step="1" value="500" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="drawers-count">Количество ящиков, шт.</label>
+              <input id="drawers-count" type="number" min="1" max="20" step="1" value="1" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <label for="wall-thickness">Толщина стенок ящика</label>
+              <select id="wall-thickness">
+                <option value="16" selected>16 мм</option>
+                <option value="18">18 мм</option>
+                <option value="15">15 мм</option>
+                <option value="custom">Свой вариант</option>
+              </select>
+            </div>
+
+            <div class="field" id="field-custom-thickness" hidden>
+              <label for="custom-thickness">Своя толщина, мм</label>
+              <input id="custom-thickness" type="number" min="8" max="40" step="0.5" value="16" inputmode="decimal">
+            </div>
+
+            <div class="field field--wide">
+              <label for="guide-type">Тип направляющих</label>
+              <select id="guide-type">
+                <option value="ball" selected>Шариковые полного выдвижения</option>
+                <option value="roller">Роликовые частичного выдвижения</option>
+                <option value="hidden">Скрытого монтажа (Blum Tandem / Hettich Quadro)</option>
+              </select>
+              <small id="guide-hint">Боковой зазор 12,7 мм на сторону (итого −25,4 мм), шаг длины 50 мм от 250 до 600 мм.</small>
+            </div>
+
+            <div class="field">
+              <label for="side-clearance">Зазор направляющих, мм на сторону</label>
+              <input id="side-clearance" type="number" min="0" max="30" step="0.1" value="12.7" inputmode="decimal" readonly>
+              <small id="clearance-hint">Для шариковых зазор фиксированный.</small>
+            </div>
+
+            <div class="field">
+              <label for="height-gap">Зазор по высоте, мм суммарно</label>
+              <input id="height-gap" type="number" min="0" max="200" step="1" value="30" inputmode="numeric">
+              <small>Сверху и снизу от проёма, делится между ящиками.</small>
+            </div>
+
+            <div class="field">
+              <label for="shelves-count">Количество полок, шт.</label>
+              <input id="shelves-count" type="number" min="0" max="10" step="1" value="1" inputmode="numeric">
+              <small>Полки делят свободное место над зоной ящиков.</small>
+            </div>
+
+            <div class="field">
+              <label for="front-gap">Зазор фасадов, мм</label>
+              <input id="front-gap" type="number" min="0" max="6" step="0.5" value="2.5" inputmode="decimal">
+              <small>Зазор между фасадами и по периметру корпуса: стандарт 2–3 мм.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="bottom-type">Материал дна (ДВП/ХДФ 4 мм)</label>
+              <select id="bottom-type">
+                <option value="overlay" selected>Накладное — в размер корпуса ящика</option>
+                <option value="groove">В паз — с припуском по 8 мм на сторону</option>
+              </select>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">
+                Рекомендуемая длина направляющих
+                <small class="result__note" id="guide-note">шаг 50 мм · 250–600 мм</small>
+              </span>
+              <span class="result__value" id="guide-length">0 мм</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Наружная ширина ящика</span>
+              <span class="result__value" id="drawer-width">0 мм</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Высота одного ящика
+                <small class="result__note" id="height-note">зазор 30 мм на всю высоту</small>
+              </span>
+              <span class="result__value" id="drawer-height">0 мм</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Ящиков в партии</span>
+              <span class="result__value" id="drawers-total">0 шт.</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Кромка на всю партию</span>
+              <span class="result__value" id="edge-total">0,00 м</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-cutting">Скопировать карту раскроя ящика</button>
+          </div>
+          <p class="status" id="calc-status" role="status"></p>
+        </aside>
+      </div>
+
+      <section class="panel" aria-labelledby="scheme-title">
+        <h2 class="panel__title" id="scheme-title">Схема ящика сверху <span>вид в плане</span></h2>
+
+        <div class="scheme">
+          <svg viewBox="0 0 720 300" role="img" aria-labelledby="scheme-svg-title scheme-svg-desc">
+            <title id="scheme-svg-title">Схема ящика в проёме корпуса, вид сверху</title>
+            <desc id="scheme-svg-desc">Прямоугольник проёма корпуса, внутри — ящик, по бокам показаны зазоры направляющих, сверху — глубина.</desc>
+
+            <!-- Проём корпуса -->
+            <rect id="scheme-opening" x="70" y="60" width="580" height="150" rx="4"
+                  fill="#f7f9fb" stroke="#bcc9d6" stroke-width="1.5" stroke-dasharray="7 5"></rect>
+
+            <!-- Зазоры направляющих -->
+            <rect id="scheme-gap-left" class="scheme-gap" x="70" y="60" width="8" height="150"></rect>
+            <rect id="scheme-gap-right" class="scheme-gap" x="642" y="60" width="8" height="150"></rect>
+
+            <!-- Корпус ящика -->
+            <rect id="scheme-drawer" class="scheme-box" x="78" y="60" width="564" height="120"></rect>
+            <rect id="scheme-bottom" class="scheme-bottom" x="92" y="74" width="536" height="92"></rect>
+
+            <!-- Подписи -->
+            <text id="scheme-opening-label" class="scheme-text scheme-text--muted" x="70" y="45">Проём 800 мм</text>
+            <text id="scheme-drawer-label" class="scheme-text" x="360" y="132" text-anchor="middle">Ящик 774,6 мм</text>
+            <text id="scheme-bottom-label" class="scheme-text scheme-text--muted" x="360" y="152" text-anchor="middle">дно 774,6 × 450 мм</text>
+
+            <text id="scheme-gap-left-label" class="scheme-text scheme-text--muted" x="70" y="252">12,7</text>
+            <text id="scheme-gap-right-label" class="scheme-text scheme-text--muted" x="650" y="252" text-anchor="end">12,7</text>
+
+            <!-- Размерная линия ширины -->
+            <line class="scheme-dim" x1="70" y1="232" x2="650" y2="232"></line>
+            <line class="scheme-dim" x1="70" y1="226" x2="70" y2="238"></line>
+            <line class="scheme-dim" x1="650" y1="226" x2="650" y2="238"></line>
+            <text id="scheme-width-label" class="scheme-text scheme-text--muted" x="360" y="226" text-anchor="middle">проём 800 мм</text>
+
+            <!-- Глубина -->
+            <line class="scheme-dim" x1="668" y1="60" x2="668" y2="210"></line>
+            <line class="scheme-dim" x1="662" y1="60" x2="674" y2="60"></line>
+            <line class="scheme-dim" x1="662" y1="210" x2="674" y2="210"></line>
+            <text id="scheme-depth-label" class="scheme-text scheme-text--muted" x="690" y="140" text-anchor="middle"
+                  transform="rotate(-90 690 140)">глубина 500 мм</text>
+
+            <!-- Направление выдвижения -->
+            <line class="scheme-dim" x1="360" y1="264" x2="360" y2="286" stroke-dasharray="3 3"></line>
+            <text class="scheme-text scheme-text--muted" x="372" y="281">выдвижение</text>
+          </svg>
+          <p class="scheme__caption">
+            Схема условная: пропорции зазоров увеличены для наглядности. Жёлтым показаны зазоры
+            направляющих, пунктиром — контур проёма.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="body2d-title">
+        <h2 class="panel__title" id="body2d-title">
+          2D-визуализация корпуса <span>вид спереди + вид сбоку (разрез)</span>
+        </h2>
+
+        <div class="boring-grid">
+          <div class="boring-card">
+            <h3 class="boring-card__title">Вид спереди <span>фасады, полки, габариты, точки крепления</span></h3>
+            <div id="body-front-svg"></div>
+            <p class="boring-card__meta" id="body-front-meta"></p>
+          </div>
+          <div class="boring-card">
+            <h3 class="boring-card__title">Вид сбоку / разрез <span>ящик, направляющие, паз задней стенки</span></h3>
+            <div id="body-side-svg"></div>
+            <p class="boring-card__meta" id="body-side-meta"></p>
+          </div>
+        </div>
+
+        <div class="hint-box">
+          <p>
+            Крестиками на разрезе отмечены точки привязки фурнитуры: направляющие ящиков,
+            крепление полок (конфирмат/шкант по системе 32 мм) и саморезы фасадов.
+            Зазор 12,7 мм на сторону под шариковые направляющие показан жёлтым на плане выше.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="parts-title">
+        <h2 class="panel__title" id="parts-title">Деталировка <span>на 1 ящик и на партию</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table parts-table">
+            <thead>
+              <tr>
+                <th class="col-part" scope="col">Деталь</th>
+                <th class="col-size" scope="col">Размер, мм</th>
+                <th class="col-count" scope="col">На 1 ящик</th>
+                <th class="col-count" scope="col">На партию</th>
+                <th class="col-edge" scope="col">Кромкование</th>
+              </tr>
+            </thead>
+            <tbody id="parts-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого деталей</td>
+                <td id="parts-per-drawer">0 шт.</td>
+                <td id="parts-per-batch">0 шт.</td>
+                <td id="parts-edge-total">0,00 м кромки</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p><b>Боковины</b> — длина равна длине направляющих, высота — высоте ящика. Кромкуют передний торец.</p>
+          <p><b>Передняя и задняя стенки</b> — вставляются между боковинами, кромкуют верхний торец.</p>
+          <p><b>Дно</b> — накладное крепится снизу по наружному габариту, «в паз» получает припуск 8 мм на сторону.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает деталировку одинаковых ящиков по внутреннему проёму корпуса.
+          Зазоры направляющих вычитаются из ширины проёма, высота делится между ящиками,
+          а длина направляющих округляется вниз до шага 50 мм с учётом зазора 10 мм до задней стенки.
+        </p>
+
+        <h3>1. Наружная ширина ящика</h3>
+        <code class="formula">Ширина ящика = Ширина проёма − 2 × Зазор направляющих</code>
+
+        <h3>2. Внутренняя ширина (передняя и задняя стенки)</h3>
+        <code class="formula">Ширина стенки = Ширина ящика − 2 × Толщина стенки</code>
+
+        <h3>3. Высота ящика</h3>
+        <p>Суммарный зазор по высоте вычитается из высоты проёма, остаток делится между ящиками.</p>
+        <code class="formula">Высота ящика = ⌊ (Высота проёма − Зазор по высоте) / Кол-во ящиков ⌋</code>
+
+        <h3>4. Рекомендуемая длина направляющих</h3>
+        <p>От глубины корпуса отнимается 10 мм до задней стенки, результат округляется вниз до 50 мм.</p>
+        <code class="formula">Длина = ⌊ (Глубина корпуса − 10) / 50 ⌋ × 50</code>
+        <p>Диапазон ограничен 250–600 мм. Если глубина меньше 260 мм, принимается минимальная длина 250 мм.</p>
+
+        <h3>5. Дно ящика</h3>
+        <p>Накладное дно повторяет наружный габарит ящика. Дно в паз получает припуск по 8 мм на сторону:</p>
+        <code class="formula">Дно накладное = Ширина ящика × Длина направляющих</code>
+        <code class="formula">Дно в паз = (Ширина ящика − 2 × Толщина + 16) × (Длина − 2 × Толщина + 16)</code>
+
+        <h3>6. Кромка</h3>
+        <p>На один ящик кромкуются два передних торца боковин и два верхних торца стенок:</p>
+        <code class="formula">L кромки = 2 × Высота ящика + 2 × Ширина стенки</code>
+
+        <h3>7. 2D-визуализация корпуса</h3>
+        <p>
+          На виде спереди показаны габариты корпуса, полки и фасады ящиков с зазором 2–3 мм;
+          на разрезе — ящик на направляющих с зазором 12,7 мм на сторону (шариковые полного
+          выдвижения), паз под заднюю стенку ХДФ 4×10 мм с отступом 16 мм и точки привязки
+          всей фурнитуры.
+        </p>
+        <code class="formula">Зазор фасадов = 2–3 мм; зазор направляющих = 12,7 мм на сторону</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Для шариковых направляющих зазор 12,7 мм на сторону, для роликовых — 12,5 мм.</li>
+          <li>Для скрытых направляющих зазор задаётся вручную: по умолчанию 5 мм на сторону при стенке 16 мм.</li>
+          <li>Высота ящика — это высота царги, без учёта фасада и зазоров между фасадами.</li>
+          <li>Дно в паз считается с пазом 4 мм по глубине 8 мм; проверьте фрезу и толщину материала.</li>
+          <li>Карта раскроя носит справочный характер — проверьте размеры на пробной детали.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="drawer-details.html">Деталировка ящиков</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

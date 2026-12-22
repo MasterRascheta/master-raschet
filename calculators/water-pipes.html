@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор водоснабжения и труб ППР/сшитого полиэтилена: метраж ХВС и ГВС с запасом, фитинги, объём воды в трубах и рекомендация по диаметру стояка и коллектора.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор водоснабжения и труб ППР / PEX — метраж, фитинги, объём воды | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/water-pipes.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Инженерные системы</a></li>
+        <li>Водоснабжение и трубы</li>
+      </ol>
+      <h1>Калькулятор водоснабжения и труб (ППР / сшитый полиэтилен)</h1>
+      <p class="page-head__lead">
+        Укажите длину магистралей холодной и горячей воды, количество точек водоразбора,
+        диаметр трубы и тип разводки. Калькулятор посчитает метраж с запасом на обрезку,
+        набор фитингов, объём воды в трубах и подскажет диаметр стояка и коллектора.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры разводки <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="cold-length">Длина магистрали ХВС, м</label>
+              <div class="input-suffix">
+                <input id="cold-length" type="number" min="0" max="500" step="0.5" value="24" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Суммарная длина холодной воды до всех точек.</small>
+            </div>
+
+            <div class="field">
+              <label for="hot-length">Длина магистрали ГВС, м</label>
+              <div class="input-suffix">
+                <input id="hot-length" type="number" min="0" max="500" step="0.5" value="18" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>От бойлера или ввода горячей воды до точек.</small>
+            </div>
+
+            <div class="field">
+              <label for="sinks">Раковины, шт.</label>
+              <input id="sinks" type="number" min="0" max="50" step="1" value="2" inputmode="numeric">
+              <small>Смеситель: две водорозетки с шагом 150 мм.</small>
+            </div>
+
+            <div class="field">
+              <label for="showers">Душевые точки, шт.</label>
+              <input id="showers" type="number" min="0" max="50" step="1" value="1" inputmode="numeric">
+              <small>Душ или ванна со смесителем.</small>
+            </div>
+
+            <div class="field">
+              <label for="toilets">Унитазы, шт.</label>
+              <input id="toilets" type="number" min="0" max="50" step="1" value="1" inputmode="numeric">
+              <small>Одна подводка ХВС на смывной бачок.</small>
+            </div>
+
+            <div class="field">
+              <label for="washers">Стиральные машины, шт.</label>
+              <input id="washers" type="number" min="0" max="50" step="1" value="1" inputmode="numeric">
+              <small>ХВС и ГВС (или только ХВС для машин без горячего подключения).</small>
+            </div>
+
+            <div class="field">
+              <label for="boilers">Бойлеры / водонагреватели, шт.</label>
+              <input id="boilers" type="number" min="0" max="50" step="1" value="1" inputmode="numeric">
+              <small>По две подводки: вход ХВС и выход ГВС.</small>
+            </div>
+
+            <div class="field">
+              <label for="pipe-diameter">Диаметр трубы</label>
+              <select id="pipe-diameter">
+                <option value="20" selected>20 мм (Ду 15)</option>
+                <option value="25">25 мм (Ду 20)</option>
+                <option value="32">32 мм (Ду 25)</option>
+              </select>
+              <small>Наружный диаметр ППР или PEX.</small>
+            </div>
+
+            <div class="field">
+              <label for="wiring-type">Тип разводки</label>
+              <select id="wiring-type">
+                <option value="tee" selected>Тройниковая</option>
+                <option value="manifold">Коллекторная</option>
+              </select>
+              <small>Коллекторная требует больше труб, но меньше тройников.</small>
+            </div>
+
+            <div class="field">
+              <label for="reserve-percent">Запас на обрезку, %</label>
+              <div class="input-suffix">
+                <input id="reserve-percent" type="number" min="0" max="50" step="1" value="10" inputmode="numeric">
+                <span>%</span>
+              </div>
+              <small>Обычно 10–15 % на подгибы и стыки.</small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по трубам <span>с запасом</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Труба ХВС с запасом</span>
+              <span class="result__value" id="cold-total">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Труба ГВС с запасом</span>
+              <span class="result__value" id="hot-total">0 м</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Всего трубы</span>
+              <span class="result__value" id="pipe-total">0 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Объём воды в трубах</span>
+              <span class="result__value" id="water-volume">0 л</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Водорозетки для смесителей
+                <small class="result__note">шаг 150 мм</small>
+              </span>
+              <span class="result__value" id="sockets-total">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Всего фитингов</span>
+              <span class="result__value" id="fittings-total">0 шт.</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="pipe-recommendation">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Набор фитингов <span>ориентировочно</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Фитинг</th>
+                <th class="col-note" scope="col">Назначение</th>
+                <th class="fasteners-col" scope="col">Количество</th>
+              </tr>
+            </thead>
+            <tbody id="fittings-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итого фитингов</td>
+                <td id="fittings-foot-total">0 шт.</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Фитинги считаются по типовой схеме разводки: количество поворотов и ответвлений зависит от числа точек водоразбора и выбранного типа разводки.</p>
+          <p>Запас на обрезку добавляется только к метражу труб, фитинги считаются поштучно и в запас не входят.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает метраж труб отдельно для холодной и горячей воды, добавляет запас
+          на обрезку и по типовым нормам подбирает фитинги и водорозетки.
+        </p>
+
+        <h3>1. Метраж труб с запасом</h3>
+        <code class="formula">L = (Длина ХВС + Длина ГВС) × (1 + запас / 100)</code>
+        <p>Метраж по каждому контуру показывается отдельно, чтобы удобнее было закупать трубу нужного цвета.</p>
+
+        <h3>2. Объём воды в трубах</h3>
+        <p>Объём считается по внутреннему диаметру трубы выбранного типоразмера:</p>
+        <code class="formula">V = L × π / 4 × d² / 1 000 000</code>
+        <p>
+          Внутренние диаметры: 20 мм — 13,2 мм, 25 мм — 16,6 мм, 32 мм — 21,2 мм.
+          Объём нужен для подбора расширительного бака и расчёта антифриза.
+        </p>
+
+        <h3>3. Фитинги и водорозетки</h3>
+        <code class="formula">Водорозетки = 2 × (Раковины + Души)</code>
+        <p>
+          Водорозетки для смесителей ставятся парами с шагом 150 мм между холодной и горячей водой.
+          Углы 90° и 45°, тройники и муфты считаются по числу точек и длине магистралей:
+        </p>
+        <code class="formula">Углы 90° = 2 × Точки + 2 (тройниковая) · 2 × Точки (коллекторная)</code>
+        <code class="formula">Тройники = Точки (только тройниковая разводка)</code>
+        <code class="formula">Муфты = ⌈ L / 10 ⌉</code>
+
+        <h3>4. Диаметр стояка и коллектора</h3>
+        <p>
+          Ориентировочная рекомендация по суммарному числу точек водоразбора:
+        </p>
+        <ul>
+          <li>до 3 точек — стояк и подводка 20 мм;</li>
+          <li>4–6 точек — 25 мм;</li>
+          <li>более 6 точек — 32 мм;</li>
+          <li>коллектор — по числу точек плюс один запасной выход, Ду 1″.</li>
+        </ul>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Нормы фитингов ориентировочные: уточните схему по проекту или месту монтажа.</li>
+          <li>Для коллекторной разводки добавьте коллектор, шкаф и крепёж — они не входят в расчёт.</li>
+          <li>Сшитый полиэтилен нельзя гнуть под острым углом — заложите больше уголков и подгибов.</li>
+          <li>Объём воды в стояках и коллекторе не учитывается, только в трубах разводки.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="water-pipes.html">Водоснабжение</a> · <a href="water-filtration.html">Водоочистка</a> · <a href="sewage-slope.html">Канализация</a> · <a href="radiators-heating.html">Радиаторы</a> · <a href="warm-floor.html">Тёплый пол</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

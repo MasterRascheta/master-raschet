@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Калькулятор секций радиаторов отопления: тепловая мощность комнаты с поправочными коэффициентами, расчётное количество секций и рекомендация по разбивке на 1 или 2 радиатора под окна.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор секций радиаторов и мощности отопления | МастерРасчёт</title>
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/radiators-heating.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Инженерные системы</a></li>
+        <li>Радиаторы отопления</li>
+      </ol>
+      <h1>Калькулятор секций радиаторов и мощности отопления</h1>
+      <p class="page-head__lead">
+        Укажите площадь комнаты, высоту потолков, количество окон и наружных стен,
+        тип остекления и утепления. Калькулятор посчитает требуемую тепловую мощность
+        с поправочными коэффициентами и расчётное количество секций выбранного радиатора.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры комнаты <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field">
+              <label for="room-area">Площадь комнаты, м²</label>
+              <div class="input-suffix">
+                <input id="room-area" type="number" min="1" max="200" step="0.5" value="18" inputmode="decimal">
+                <span>м²</span>
+              </div>
+              <small>Базовая норма — 100 Вт на 1 м² при потолке 2,7 м.</small>
+            </div>
+
+            <div class="field">
+              <label for="ceiling-height">Высота потолков, м</label>
+              <div class="input-suffix">
+                <input id="ceiling-height" type="number" min="2" max="6" step="0.1" value="2.7" inputmode="decimal">
+                <span>м</span>
+              </div>
+              <small>Выше 2,7 м мощность пересчитывается пропорционально объёму.</small>
+            </div>
+
+            <div class="field">
+              <label for="windows-count">Количество окон, шт.</label>
+              <input id="windows-count" type="number" min="0" max="10" step="1" value="1" inputmode="numeric">
+              <small>Окна — главный источник теплопотерь комнаты.</small>
+            </div>
+
+            <div class="field">
+              <label for="outer-walls">Количество наружных стен, шт.</label>
+              <input id="outer-walls" type="number" min="1" max="4" step="1" value="1" inputmode="numeric">
+              <small>Стены, выходящие на улицу или на неотапливаемое помещение.</small>
+            </div>
+
+            <div class="field">
+              <label for="glazing-type">Тип остекления</label>
+              <select id="glazing-type">
+                <option value="standard" selected>Обычный стеклопакет</option>
+                <option value="energy">Энергосберегающий стеклопакет</option>
+              </select>
+              <small>Энергосберегающий стеклопакет снижает теплопотери.</small>
+            </div>
+
+            <div class="field">
+              <label for="insulation-type">Утепление стен</label>
+              <select id="insulation-type">
+                <option value="weak">Слабое</option>
+                <option value="medium" selected>Среднее</option>
+                <option value="good">Хорошее</option>
+              </select>
+              <small>Влияет на поправочный коэффициент теплопотерь.</small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="section-power">Теплоотдача 1 секции, Вт</label>
+              <div class="input-suffix">
+                <input id="section-power" type="number" min="50" max="500" step="10" value="170" inputmode="numeric">
+                <span>Вт</span>
+              </div>
+              <small>
+                Биметаллический радиатор обычно 170–180 Вт, алюминиевый 150–170 Вт.
+                Уточните паспортные данные выбранной модели.
+              </small>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги по отоплению <span>с коэффициентами</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Требуемая мощность</span>
+              <span class="result__value" id="power-watts">0 Вт</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Мощность в киловаттах</span>
+              <span class="result__value" id="power-kilowatts">0 кВт</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">Расчётное количество секций</span>
+              <span class="result__value" id="sections-total">0 секций</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Количество радиаторов</span>
+              <span class="result__value" id="radiators-total">0 шт.</span>
+            </div>
+          </div>
+
+          <div class="hint-box" id="recommendation-box">
+            <p id="layout-text">Рекомендация появится после ввода параметров.</p>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="table-title">
+        <h2 class="panel__title" id="table-title">Поправочные коэффициенты <span>детализация</span></h2>
+
+        <div class="table-scroll">
+          <table class="details-table fasteners-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Параметр</th>
+                <th class="col-note" scope="col">Значение</th>
+                <th class="fasteners-col" scope="col">Коэффициент</th>
+              </tr>
+            </thead>
+            <tbody id="coefficients-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Итоговый коэффициент к базовой мощности</td>
+                <td id="coefficients-total">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="hint-box">
+          <p>Базовая норма 100 Вт/м² принимается для комнаты с одним окном и одной наружной стеной при потолке 2,7 м.</p>
+          <p>Коэффициенты учитывают высоту потолков, окна, стены, остекление и утепление.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор определяет тепловую мощность комнаты по базовой норме с поправочными
+          коэффициентами, затем переводит мощность в количество секций выбранного радиатора.
+        </p>
+
+        <h3>1. Базовая тепловая мощность</h3>
+        <code class="formula">P баз = 100 Вт/м² × Площадь комнаты</code>
+        <p>Норма 100 Вт/м² принята для средней полосы России при потолке 2,7 м и одном окне.</p>
+
+        <h3>2. Поправочные коэффициенты</h3>
+        <p>Мощность корректируется по следующим факторам:</p>
+        <ul>
+          <li>Высота потолков: коэффициент = Высота / 2,7;</li>
+          <li>Количество окон: коэффициент = 1 + 0,1 × (Окна − 1);</li>
+          <li>Количество наружных стен: коэффициент = 1 + 0,05 × (Стены − 1);</li>
+          <li>Обычный стеклопакет: коэффициент 1,0; энергосберегающий: 0,85;</li>
+          <li>Утепление: слабое 1,15, среднее 1,0, хорошее 0,9.</li>
+        </ul>
+
+        <h3>3. Итоговая мощность</h3>
+        <code class="formula">P итог = P баз × K высоты × K окон × K стен × K остекления × K утепления</code>
+        <p>Мощность показывается в ваттах и киловаттах для удобства подбора оборудования.</p>
+
+        <h3>4. Количество секций</h3>
+        <code class="formula">Секции = ⌈ P итог / Теплоотдача 1 секции ⌉</code>
+        <p>
+          Количество секций округляется вверх до целого. Типовая теплоотдача одной секции:
+          бималлюэзный радиатор 170–180 Вт, алюминиевый 150–170 Вт, чугунный 130–150 Вт.
+        </p>
+
+        <h3>5. Размещение под окнами</h3>
+        <p>
+          Радиатор рекомендуется ставить под окном шириной примерно 60–70 % от ширины радиатора.
+          При одном окне — один радиатор, при двух и более окнах — по радиатору под каждое окно
+          с равномерным распределением секций.
+        </p>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт приблизительный: для точного подбора нужен теплобаланс помещения.</li>
+          <li>Угловые комнаты и комнаты над неотапливаемыми помещениями требуют дополнительных коэффициентов.</li>
+          <li>Для панорамных окон и витражей коэффициент по окнам нужно увеличивать.</li>
+          <li>Теплоотдача секции зависит от типа радиатора и температуры теплоносителя.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="water-pipes.html">Водоснабжение</a> · <a href="water-filtration.html">Водоочистка</a> · <a href="sewage-slope.html">Канализация</a> · <a href="radiators-heating.html">Радиаторы</a> · <a href="warm-floor.html">Тёплый пол</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

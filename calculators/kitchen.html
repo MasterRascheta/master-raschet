@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расчёт кухни — корпуса, фасады, столешница, фартук | МастерРасчёт</title>
+  <meta name="description" content="Калькулятор кухни: корпуса из ЛДСП, фасады МДФ, столешница, фартук, фурнитура. Смета с запасом на обрезки.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/kitchen.js" defer></script>
+</head>
+<body class="theme-furniture">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Кухня</li>
+      </ol>
+      <h1>Расчёт кухни</h1>
+      <p class="page-head__lead">
+        Укажите параметры кухни. Калькулятор посчитает корпуса из ЛДСП, фасады, столешницу,
+        фартук и фурнитуру с запасом на обрезки.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <div class="calc-inputs" style="display: grid; gap: 16px;">
+          <section class="panel" aria-labelledby="params-title">
+            <h2 class="panel__title" id="params-title">Параметры кухни <span>шаг 1</span></h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="kitchen-length">Длина кухни, пог.м</label>
+                <input id="kitchen-length" type="number" min="1" max="10" step="0.1" value="3" inputmode="decimal">
+              </div>
+
+              <div class="field">
+                <label for="apron-height">Высота фартука, мм</label>
+                <input id="apron-height" type="number" min="400" max="800" step="10" value="600" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="waste-percent">Запас на обрезки корпусов, %</label>
+                <div class="input-suffix">
+                  <input id="waste-percent" type="number" min="0" max="30" step="1" value="15" inputmode="decimal">
+                  <span>%</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="apron-waste">Запас на фартук, %</label>
+                <div class="input-suffix">
+                  <input id="apron-waste" type="number" min="0" max="20" step="1" value="10" inputmode="decimal">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="body-title">
+            <h2 class="panel__title" id="body-title">Корпуса из ЛДСП <span>шаг 2</span></h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="thickness">Толщина ЛДСП, мм</label>
+                <select id="thickness">
+                  <option value="16" selected>16</option>
+                  <option value="18">18</option>
+                  <option value="22">22</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ldsp-price">Цена ЛДСП, ₽/м²</label>
+                <div class="input-suffix">
+                  <input id="ldsp-price" type="number" min="0" max="100000" step="10" value="1500" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="modules">Количество модулей, шт.</label>
+                <input id="modules" type="number" min="1" max="20" step="1" value="6" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="avg-width">Средняя ширина модуля, мм</label>
+                <input id="avg-width" type="number" min="300" max="1200" step="50" value="600" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="body-height">Высота корпуса, мм</label>
+                <input id="body-height" type="number" min="600" max="900" step="10" value="820" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="body-depth">Глубина корпуса, мм</label>
+                <input id="body-depth" type="number" min="400" max="700" step="10" value="560" inputmode="numeric">
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="facade-title">
+            <h2 class="panel__title" id="facade-title">Фасады <span>шаг 3</span></h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="facade-material">Материал фасадов</label>
+                <select id="facade-material">
+                  <option value="mdf-film" selected>МДФ плёнка</option>
+                  <option value="mdf-plastic">МДФ пластик</option>
+                  <option value="solid">Массив</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="facade-price">Цена фасадов, ₽/м²</label>
+                <div class="input-suffix">
+                  <input id="facade-price" type="number" min="0" max="500000" step="100" value="8000" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="doors">Количество дверей, шт.</label>
+                <input id="doors" type="number" min="0" max="40" step="1" value="12" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="door-height">Средняя высота двери, мм</label>
+                <input id="door-height" type="number" min="200" max="900" step="10" value="720" inputmode="numeric">
+              </div>
+
+              <div class="field">
+                <label for="door-width">Средняя ширина двери, мм</label>
+                <input id="door-width" type="number" min="200" max="800" step="10" value="400" inputmode="numeric">
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="top-title">
+            <h2 class="panel__title" id="top-title">Столешница <span>шаг 4</span></h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="top-material">Материал столешницы</label>
+                <select id="top-material">
+                  <option value="ldsp" selected>ЛДСП 38мм</option>
+                  <option value="stone">Искусственный камень</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="top-price">Цена столешницы, ₽/пог.м</label>
+                <div class="input-suffix">
+                  <input id="top-price" type="number" min="0" max="100000" step="100" value="3500" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="apron-title">
+            <h2 class="panel__title" id="apron-title">Фартук <span>шаг 5</span></h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="apron-material">Материал фартука</label>
+                <select id="apron-material">
+                  <option value="tile" selected>Плитка</option>
+                  <option value="mdf-panel">МДФ панель</option>
+                  <option value="glass">Стекло</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="apron-price">Цена фартука, ₽/м²</label>
+                <div class="input-suffix">
+                  <input id="apron-price" type="number" min="0" max="100000" step="100" value="2500" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="hardware-title">
+            <h2 class="panel__title" id="hardware-title">Фурнитура <span>шаг 6</span></h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="hinge-price">Цена петли, ₽</label>
+                <div class="input-suffix">
+                  <input id="hinge-price" type="number" min="0" max="5000" step="10" value="150" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="runner-price">Цена направляющих (комплект), ₽</label>
+                <div class="input-suffix">
+                  <input id="runner-price" type="number" min="0" max="20000" step="100" value="1500" inputmode="decimal">
+                  <span>₽</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="drawers">Количество ящиков, шт.</label>
+                <input id="drawers" type="number" min="0" max="20" step="1" value="4" inputmode="numeric">
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги расчёта <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Площадь корпусов ЛДСП</span>
+              <span class="result__value" id="body-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость корпусов</span>
+              <span class="result__value" id="body-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь фасадов</span>
+              <span class="result__value" id="facade-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость фасадов</span>
+              <span class="result__value" id="facade-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Длина столешницы</span>
+              <span class="result__value" id="top-length">0,00 пог.м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость столешницы</span>
+              <span class="result__value" id="top-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Площадь фартука</span>
+              <span class="result__value" id="apron-area">0,00 м²</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость фартука</span>
+              <span class="result__value" id="apron-cost">0 ₽</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Петли</span>
+              <span class="result__value" id="hinges-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Направляющие</span>
+              <span class="result__value" id="runners-count">0 компл.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">Стоимость фурнитуры</span>
+              <span class="result__value" id="hardware-cost">0 ₽</span>
+            </div>
+            <div class="result result--total">
+              <span class="result__label">ИТОГО</span>
+              <span class="result__value" id="total-cost">0 ₽</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+          </div>
+          <p class="status" id="save-status" role="status"></p>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="details-title">
+        <h2 class="panel__title" id="details-title">
+          Детали <span>смета</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Позиция</th>
+                <th class="col-edge" scope="col">Материал</th>
+                <th class="col-qty" scope="col">Кол-во</th>
+                <th class="col-num" scope="col">Ед.</th>
+                <th class="col-num" scope="col">Стоимость</th>
+              </tr>
+            </thead>
+            <tbody id="details-body"></tbody>
+          </table>
+        </div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          Расчёт справочный. Для точной сметы необходим замер и проект.
+        </p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к расчёту</h2>
+        <p>
+          Калькулятор считает площади корпусов из ЛДСП, фасадов и фартука по номинальным
+          размерам, добавляет запас на обрезки и округляет площади вверх перед умножением на цену.
+          Столешница считается по длине кухни, фурнитура — по количеству дверей и ящиков.
+        </p>
+
+        <h3>1. Площадь ЛДСП корпуса</h3>
+        <p>
+          Для каждого модуля учитываются две боковины, верх, низ и два элемента по глубине:
+          2×H + 2×W + 2×D. Размеры в миллиметрах переводятся в квадратные метры.
+        </p>
+        <code class="formula">S = (2×H + 2×W + 2×D) × N / 1 000 000</code>
+        <code class="formula">S с запасом = S × (1 + Запас корпусов, % / 100)</code>
+
+        <h3>2. Площадь фасадов</h3>
+        <code class="formula">S = H_дв × W_дв × N_дв / 1 000 000</code>
+
+        <h3>3. Фартук</h3>
+        <p>Длина кухни переводится из погонных метров в миллиметры, затем считается площадь с запасом.</p>
+        <code class="formula">S = L_кухни × H_фартука / 1 000 000</code>
+        <code class="formula">S с запасом = S × (1 + Запас фартука, % / 100)</code>
+
+        <h3>4. Петли</h3>
+        <p>На каждую дверь принимается две петли.</p>
+        <code class="formula">N = N_дверей × 2</code>
+
+        <h3>5. Итого</h3>
+        <code class="formula">Итого = Σ позиций + запас</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>Расчёт не строит карту раскроя и не учитывает направление текстуры или рисунка.</li>
+          <li>Цены материалов и фурнитуры можно менять — итог пересчитывается мгновенно.</li>
+          <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+          <li>Для точной сметы нужен замер и проект кухни.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="sheet-materials.html">ЛДСП и кромка</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>

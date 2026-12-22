@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Визуальный раскрой фанеры и плит с учётом текстуры — карта раскроя | МастерРасчёт</title>
+  <meta name="description" content="Калькулятор раскроя фанеры и плит с учётом направления текстуры: алгоритм свободных прямоугольников (MaxRects), пропил, опиловка, запрет или разрешение поворота, схемы листов с направлением волокон, КИМ, длина резов и печать карты.">
+  <meta name="theme-color" content="#145d8a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/assembly-guide.js" defer></script>
+  <script src="../assets/cutting-map.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../index.html" aria-label="МастерРасчёт — на главную">
+        <span class="brand__mark" aria-hidden="true">МР</span>
+        <span class="brand__text">
+          МастерРасчёт
+          <small>инженерные калькуляторы</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="../index.html#catalog">Калькуляторы</a>
+        <a href="../about.html">О проекте</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head container">
+      <ol class="breadcrumbs">
+        <li><a href="../index.html">Главная</a></li>
+        <li><a href="../index.html#catalog">Мебель и столярка</a></li>
+        <li>Раскрой фанеры и плит</li>
+      </ol>
+      <h1>Визуальный раскрой фанеры и плит</h1>
+      <p class="page-head__lead">
+        Укажите формат листа, выберите, важен ли рисунок текстуры, и добавьте детали. Калькулятор
+        построит схему раскроя каждого листа с направлением волокон, посчитает количество листов,
+        КИМ и общую длину резов. Карту можно распечатать и взять с собой в цех.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
+
+      <div class="calc-layout">
+        <section class="panel" aria-labelledby="params-title">
+          <h2 class="panel__title" id="params-title">Параметры листа <span>шаг 1</span></h2>
+
+          <form class="form-grid" id="calc-form" onsubmit="return false;">
+            <div class="field field--wide">
+              <span class="field__label">Материал листа</span>
+              <div class="mode-switch" role="radiogroup" aria-label="Наличие текстуры у листа">
+                <label class="mode-switch__option is-active" data-mode-option="textured">
+                  <input type="radio" name="material-mode" value="textured" checked>
+                  <span>Текстурированный лист<br>(учитывать направление волокон)</span>
+                </label>
+                <label class="mode-switch__option" data-mode-option="plain">
+                  <input type="radio" name="material-mode" value="plain">
+                  <span>Однотонный / без текстуры<br>(максимальная экономия)</span>
+                </label>
+              </div>
+              <small id="material-mode-hint">
+                Текстура идёт строго вдоль длины листа. Поворот деталей на 90° запрещён,
+                чтобы рисунок на всех стенках и фасадах шёл в одном направлении.
+              </small>
+            </div>
+
+            <div class="field field--wide">
+              <label for="sheet-preset">Формат листа</label>
+              <select id="sheet-preset">
+                <option value="2800x2070" selected>2800 × 2070 мм</option>
+                <option value="2750x1830">2750 × 1830 мм</option>
+                <option value="2440x1830">2440 × 1830 мм</option>
+                <option value="1525x1525">1525 × 1525 мм (фанера ФК)</option>
+                <option value="custom">Свой размер</option>
+              </select>
+            </div>
+
+            <div class="form-grid field--wide custom-size" id="custom-size">
+              <div class="field">
+                <label for="sheet-width">Ширина листа, мм</label>
+                <input id="sheet-width" type="number" min="100" max="20000" step="1" value="2800" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="sheet-length">Длина листа, мм</label>
+                <input id="sheet-length" type="number" min="100" max="20000" step="1" value="2070" inputmode="numeric">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="kerf">Толщина пропила пилы, мм</label>
+              <div class="input-suffix">
+                <input id="kerf" type="number" min="0" max="30" step="0.5" value="4" inputmode="decimal">
+                <span>мм</span>
+              </div>
+              <small>Запас на рез: стандартная пила даёт 3–5 мм.</small>
+            </div>
+
+            <div class="field">
+              <label for="trim">Опиловка краёв, мм на сторону</label>
+              <div class="input-suffix">
+                <input id="trim" type="number" min="0" max="200" step="1" value="10" inputmode="decimal">
+                <span>мм</span>
+              </div>
+              <small>Сколько срезаем по периметру листа с каждой стороны.</small>
+            </div>
+          </form>
+
+          <p class="status" id="calc-status" role="status"></p>
+        </section>
+
+        <aside class="panel results" aria-labelledby="results-title">
+          <h2 class="panel__title" id="results-title">Итоги раскроя <span>онлайн</span></h2>
+
+          <div class="results__grid" aria-live="polite">
+            <div class="result">
+              <span class="result__label">Деталей в раскрое</span>
+              <span class="result__value" id="pieces-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Листов к покупке
+                <small class="result__note">округление вверх</small>
+              </span>
+              <span class="result__value" id="sheets-count">0 шт.</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                КИМ — использование
+                <small class="result__note" id="kim-note">от площади листа</small>
+              </span>
+              <span class="result__value" id="kim-value">0,00 %</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Длина пропилов
+                <small class="result__note">горизонтальные + вертикальные резы</small>
+              </span>
+              <span class="result__value" id="cut-length">0,00 м</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn--primary" type="button" id="print-map">Распечатать карту раскроя</button>
+          </div>
+
+          <div class="hint-box">
+            <p>Печать формирует чистый лист без шапки, рекламы и форм ввода — только схемы раскроя.</p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel details-panel" aria-labelledby="details-title">
+        <h2 class="panel__title" id="details-title">
+          Детали <span>шаг 2</span>
+        </h2>
+
+        <div class="table-scroll">
+          <table class="details-table cutting-table">
+            <thead>
+              <tr>
+                <th class="col-name" scope="col">Название детали</th>
+                <th class="col-num" scope="col">Длина вдоль текстуры, мм</th>
+                <th class="col-num" scope="col">Ширина поперёк текстуры, мм</th>
+                <th class="col-qty" scope="col">Кол-во, шт.</th>
+                <th class="col-rotate" scope="col">Разрешить поворот</th>
+                <th class="col-action" scope="col"><span class="visually-hidden">Действия</span></th>
+              </tr>
+            </thead>
+            <tbody id="details-body"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button" id="add-row">+ Добавить строку</button>
+        </div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          «Длина вдоль текстуры» — размер вдоль направления волокон, «Ширина поперёк текстуры» —
+          поперёк. На текстурированном листе поворот деталей на 90° запрещён, на однотонном —
+          выполняется автоматически для более плотной укладки.
+        </p>
+      </section>
+
+      <section class="cutting-results" id="map-output" aria-live="polite" aria-label="Схемы раскроя листов"></section>
+
+      <section class="panel boring-panel" id="boring-panel" aria-labelledby="boring-title">
+        <h2 class="panel__title" id="boring-title">
+          Карта технологической присадки <span>сверловка деталей корпуса</span>
+        </h2>
+
+        <form class="form-grid" id="boring-form" onsubmit="return false;">
+          <div class="field field--wide">
+            <span class="field__label">Тип крепежа корпуса</span>
+            <div class="mode-switch mode-switch--three" role="radiogroup" aria-label="Тип крепежа корпуса">
+              <label class="mode-switch__option is-active" data-fastener-option="confirmat-dowel">
+                <input type="radio" name="fastener" value="confirmat-dowel" checked>
+                <span>Конфирмат 7×50 +<br>деревянный шкант 8×30 мм</span>
+              </label>
+              <label class="mode-switch__option" data-fastener-option="minifix-dowel">
+                <input type="radio" name="fastener" value="minifix-dowel">
+                <span>Эксцентриковая стяжка<br>(Минификс Ø15) + шкант 8×30 мм</span>
+              </label>
+              <label class="mode-switch__option" data-fastener-option="confirmat-only">
+                <input type="radio" name="fastener" value="confirmat-only">
+                <span>Только конфирмат 7×50 мм</span>
+              </label>
+            </div>
+            <small id="fastener-hint"></small>
+          </div>
+
+          <div class="field">
+            <label for="boring-thickness">Толщина ЛДСП</label>
+            <select id="boring-thickness">
+              <option value="16" selected>16 мм</option>
+              <option value="18">18 мм</option>
+            </select>
+            <small>Отверстие в пласти стоевой от торца: 8 мм при плите 16 мм, 9 мм — при 18 мм.</small>
+          </div>
+
+          <div class="field">
+            <label for="boring-shelves">Жёстких полок в корпусе, шт.</label>
+            <input id="boring-shelves" type="number" min="0" max="30" step="1" value="2" inputmode="numeric">
+            <small>Каждая полка — 4 глухих отверстия Ø5×11 под евровинты, 37 мм от переднего края.</small>
+          </div>
+
+          <div class="field">
+            <label for="boring-drawers">Ящиков в корпусе, шт.</label>
+            <input id="boring-drawers" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+            <small>Нужно для разметки направляющих и этапа сборки ящиков в инструкции.</small>
+          </div>
+
+          <div class="field">
+            <label for="boring-facades">Распашных фасадов, шт.</label>
+            <input id="boring-facades" type="number" min="0" max="50" step="1" value="2" inputmode="numeric">
+            <small>По 2 чашки Ø35 мм на фасад — входит в сверловку и навеску фасадов.</small>
+          </div>
+
+          <div class="field">
+            <label for="boring-facade-type">Тип фасадов</label>
+            <select id="boring-facade-type">
+              <option value="swing" selected>Распашные на петлях (чашка Ø35)</option>
+              <option value="push">Откидные push-open (без чашки)</option>
+              <option value="none">Без фасадов</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="boring-grid" id="boring-output" aria-live="polite"></div>
+
+        <div class="hint-box">
+          <p>
+            Схемы присадки строятся по системе 32 мм: межосевые отверстия расходятся кратно 32 мм,
+            отступ от переднего и заднего края торца — 37 мм. Перед раскроем сверьте размеры
+            с фурнитурой конкретного производителя.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel assembly-guide-panel" aria-labelledby="assembly-guide-title">
+        <h2 class="panel__title" id="assembly-guide-title">
+          Пошаговая инструкция по сборке изделия <span>живой чек-лист</span>
+        </h2>
+
+        <div id="assembly-guide" aria-live="polite"></div>
+
+        <p class="result__note" style="margin-top: 12px;">
+          Чек-лист строится автоматически по параметрам присадки выше и входит в выгрузку
+          «Копировать таблицу», «Скачать .csv» и печать через панель экспорта расчёта.
+        </p>
+      </section>
+
+      <div class="ad-slot" aria-label="Рекламный блок"></div>
+
+      <section class="seo-block" aria-labelledby="formulas-title">
+        <h2 id="formulas-title">Формулы и пояснения к раскрою</h2>
+        <p>
+          Калькулятор использует алгоритм раскроя свободными прямоугольниками (MaxRects) с
+          эвристикой Best Short Side Fit: деталь ставится в свободную область с наименьшим
+          подходящим остатком, после чего область разрезается на остатки с учётом пропила, а
+          перекрывающиеся пустые зоны очищаются и объединяются. Это позволяет плотно заполнять
+          правую полосу листа и мелкие карманы между крупными деталями.
+        </p>
+
+        <h3>0. Направление текстуры</h3>
+        <p>
+          На текстурированном листе волокна идут вдоль длины листа. Деталь укладывается длиной
+          вдоль волокон, а поворот на 90° запрещён — рисунок на всех стенках и фасадах остаётся
+          однонаправленным. На однотонном листе поворот разрешён автоматически для более плотной
+          укладки в пустые карманы листа.
+        </p>
+        <code class="formula">Текстура: деталь (Ширина поперёк) × (Длина вдоль), поворот запрещён</code>
+        <code class="formula">Однотонный лист: поворот разрешён для максимальной экономии</code>
+        <p>
+          Если деталь развернута, стрелка волокон внутри неё на схеме идёт поперёк листа — так
+          видно, где рисунок будет отличаться.
+        </p>
+
+        <h3>1. Рабочая площадь листа</h3>
+        <p>Из габарита листа вычитается опиловка с каждой стороны.</p>
+        <code class="formula">Ширина раб. = Ширина листа − 2 × Опиловка</code>
+        <code class="formula">Длина раб. = Длина листа − 2 × Опиловка</code>
+
+        <h3>2. Порядок раскладки</h3>
+        <p>
+          Детали сортируются по убыванию площади: сначала самые крупные щиты, в конце — мелкие
+          планки и царги. Каждая деталь ставится в свободный прямоугольник с наименьшим подходящим
+          остатком (Best Short Side Fit); на однотонном листе рассматриваются обе ориентации.
+        </p>
+        <code class="formula">Оценка BSSF: min(ΔW, ΔH), затем max(ΔW, ΔH), где ΔW = W своб. − w, ΔH = H своб. − h</code>
+
+        <h3>3. Пропил между деталями</h3>
+        <p>
+          Занятый свободный прямоугольник разрезается на правый, нижний, левый и верхний остатки;
+          границы остатков отодвигаются от детали на толщину пропила, после чего вложенные и
+          перекрывающиеся зоны очищаются и объединяются.
+        </p>
+        <code class="formula">Правый остаток: x = x детали + w + Kerf</code>
+        <code class="formula">Нижний остаток: y = y детали + h + Kerf</code>
+
+        <h3>4. Количество листов</h3>
+        <p>Новый лист открывается, когда деталь не встаёт ни в одну свободную область открытых листов.</p>
+        <code class="formula">Листы = число задействованных листов по результатам раскладки</code>
+
+        <h3>5. КИМ — коэффициент использования материала</h3>
+        <code class="formula">КИМ = Σ S деталей / (Листы × Ширина листа × Длина листа) × 100 %</code>
+        <p>Для серийного раскроя хорошим считается КИМ от 75 %, для разового — от 60 %.</p>
+
+        <h3>6. Длина пропилов</h3>
+        <p>Для каждой детали учитывается рез по её левой и верхней границе, если она не примыкает к краю рабочей зоны листа.</p>
+        <code class="formula">L пропилов = Σ (h детали при x > опиловка + w детали при y > опиловка)</code>
+        <code class="formula">L, м = L пропилов / 1000</code>
+
+        <h3>7. Карта технологической присадки</h3>
+        <p>
+          Для корпуса из ЛДСП 16/18 мм схема сверловки зависит от выбранного крепежа:
+          конфирмат 7×50 с деревянным шкантом 8×30 мм, эксцентриковая стяжка Минификс Ø15
+          со шкантом или только конфирмат.
+        </p>
+        <code class="formula">Торец горизонта: Ø5×40 под конфирмат + глухое Ø8×16 под шкант, шаг 32 мм, отступ 37 мм от края</code>
+        <code class="formula">Пласть стоевой: Ø7 с зенковкой, отступ от торца 8 мм (плита 16) / 9 мм (плита 18) + глухое Ø8×14</code>
+        <code class="formula">Евровинты Ø6.3×13: парные глухие Ø5×11, 37 мм от переднего края, межосевой шаг 32 мм</code>
+        <code class="formula">Фасад: чашка Ø35×12,5 мм, центр 21,5–22,5 мм от края, 80–100 мм от верха/низа</code>
+        <code class="formula">Паз под ХДФ 4×10 мм с отступом 16 мм от заднего края задней стенки</code>
+
+        <h3>Что важно учитывать</h3>
+        <ul>
+          <li>На текстурированном листе поворот деталей запрещён, на однотонном — разрешён автоматически.</li>
+          <li>Раскрой свободными прямоугольниками (MaxRects) даёт более плотную укладку, чем полочный алгоритм.</li>
+          <li>Опиловка 10 мм — типовая для обрезаемых кромок фанеры и ЛДСП; для калиброванного листа можно 0.</li>
+          <li>Проверьте припуск на кромку: кромка 2 мм «съедает» 4 мм размера детали.</li>
+          <li>Карта раскроя печатается без лишних блоков — используйте диалог печати браузера.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="footer-year">2026</span> МастерРасчёт • Разработал Алексей Редько • Связь: <a href="mailto:razzzor1329@yandex.ru">razzzor1329@yandex.ru</a></span>
+      <span><a href="../about.html">О проекте</a> · <a href="../index.html">На главную</a> · <a href="cutting-map.html">Раскрой фанеры и плит</a></span>
+    </div>
+  </footer>
+
+  <template id="row-template">
+    <tr class="detail-row">
+      <td><input type="text" class="detail-name" value="" placeholder="Например, боковина" maxlength="80" aria-label="Название детали"></td>
+      <td><input type="number" class="detail-length" min="1" max="20000" step="1" value="800" inputmode="numeric" aria-label="Длина детали, мм"></td>
+      <td><input type="number" class="detail-width" min="1" max="20000" step="1" value="400" inputmode="numeric" aria-label="Ширина детали, мм"></td>
+      <td><input type="number" class="detail-qty" min="1" max="500" step="1" value="1" inputmode="numeric" aria-label="Количество деталей"></td>
+      <td class="cutting-rotate"><input type="checkbox" class="detail-rotate" checked aria-label="Разрешить поворот на 90 градусов"></td>
+      <td><button class="btn-remove" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>
+    </tr>
+  </template>
+
+  <script>
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+  <script src="../assets/export-estimate.js" defer></script>
+</body>
+</html>
