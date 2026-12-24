@@ -7,6 +7,8 @@
   <meta name="description" content="Онлайн-калькулятор ламината и подложки: площадь комнаты, запас по способу укладки, количество упаковок и досок, упаковки подложки и итоговая стоимость сметы.">
   <meta name="theme-color" content="#145d8a">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../favicon.svg">
   <link rel="stylesheet" href="../assets/style.css">
   <script src="../assets/laminate.js" defer></script>
 </head>
@@ -43,8 +45,6 @@
     </div>
 
     <div class="container">
-      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
-
       <div class="calc-layout">
         <section class="panel" aria-labelledby="params-title">
           <h2 class="panel__title" id="params-title">Параметры помещения <span>шаг 1</span></h2>
@@ -110,6 +110,32 @@
                 <span>%</span>
               </div>
               <small>Подставляется по способу укладки, можно изменить.</small>
+            </div>
+
+            <div class="field field--wide">
+              <span class="field__label">Схема разбежки швов</span>
+              <div class="mode-switch mode-switch--four" role="radiogroup" aria-label="Схема разбежки швов">
+                <label class="mode-switch__option" data-stagger-option="half">
+                  <input type="radio" name="stagger" value="half">
+                  <span>1/2 (шахматка)</span>
+                </label>
+                <label class="mode-switch__option is-active" data-stagger-option="third">
+                  <input type="radio" name="stagger" value="third" checked>
+                  <span>1/3 <small class="scheme-badge">рекомендуемая</small></span>
+                </label>
+                <label class="mode-switch__option" data-stagger-option="quarter">
+                  <input type="radio" name="stagger" value="quarter">
+                  <span>1/4</span>
+                </label>
+                <label class="mode-switch__option" data-stagger-option="random">
+                  <input type="radio" name="stagger" value="random">
+                  <span>случайная</span>
+                </label>
+              </div>
+              <small>
+                Смещение соседних рядов: влияет на подрезку досок, но не заменяет запас от
+                направления укладки. По умолчанию — 1/3, она прячет короткий стык в углу комнаты.
+              </small>
             </div>
 
             <div class="field">
@@ -205,6 +231,30 @@
             </div>
           </div>
 
+          <section class="lay-plan" id="lay-plan" aria-labelledby="lay-plan-title">
+            <h3 class="lay-plan__title" id="lay-plan-title">Схема укладки</h3>
+            <div class="lay-plan__canvas" id="lay-plan-svg"></div>
+            <p class="lay-plan__caption" id="lay-plan-caption"></p>
+            <ul class="lay-plan__legend">
+              <li><span class="lay-plan__swatch lay-plan__swatch--board"></span>целая доска</li>
+              <li><span class="lay-plan__swatch lay-plan__swatch--cut"></span>подрезка последнего ряда</li>
+              <li><span class="lay-plan__swatch lay-plan__swatch--gap"></span>отступ от стен 10 мм</li>
+              <li><span class="lay-plan__swatch lay-plan__swatch--arrow"></span>направление укладки</li>
+            </ul>
+            <div class="lay-plan__actions">
+              <button class="btn btn--small" type="button" id="print-plan">Печать схемы</button>
+            </div>
+          </section>
+
+          <div class="affiliate-buy" id="affiliate-buy" hidden>
+            <a class="affiliate-buy__btn" id="affiliate-buy-link" href="#" target="_blank" rel="noopener sponsored nofollow">
+              🛒 Купить рассчитанный объём со скидкой
+            </a>
+            <p class="affiliate-buy__note">
+              Вы перейдёте на сайт партнёра. Ваши данные не отправляются на сервер
+            </p>
+          </div>
+
           <div class="actions">
             <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
             <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
@@ -212,6 +262,8 @@
           <p class="status" id="save-status" role="status"></p>
         </aside>
       </div>
+
+      <div class="ad-slot ad-slot--wide" aria-label="Рекламный блок"></div>
 
       <div class="ad-slot" aria-label="Рекламный блок"></div>
 
@@ -257,6 +309,56 @@
           <li>Подложку под ламинат обычно стелют встык или с нахлёстом по инструкции производителя.</li>
           <li>Проверьте фактическую площадь упаковки на этикетке — она может отличаться от расчётной.</li>
           <li>Смета сохраняется только в вашем браузере через localStorage.</li>
+        </ul>
+      </section>
+
+      <section class="seo-block" aria-labelledby="instruction-title">
+        <h2 id="instruction-title">Инструкция: укладка по схеме 1/3 и чтение схемы</h2>
+
+        <h3>Как укладывать ламинат по схеме 1/3</h3>
+        <ol>
+          <li><strong>Подготовка.</strong> Пол сухой, ровный (перепад не более 2 мм на 2 м), обеспыленный.
+            Раскладка досок заранее «насухо» по всей комнате, чтобы короткий стык попал в угол.</li>
+          <li><strong>Подложка.</strong> Раскатывается встык, полосы перпендикулярно направлению укладки
+            ламината, у стен заводится на стенку на 5–10 мм с последующей подрезкой.</li>
+          <li><strong>Отступ от стен.</strong> По всему периметру оставляйте компенсационный зазор 10–15 мм —
+            ламинат расширяется от влажности и температуры. На схеме этот зазор показан серой рамкой.</li>
+          <li><strong>Первый ряд.</strong> Целой стороной доски к длинной стене, замком вперёд по направлению
+            укладки. Проверьте диагонали угла, чтобы ряд не «уводился».</li>
+          <li><strong>Смещение на 1/3.</strong> Второй ряд начинайте с доски длиной не менее 1/3 целой
+            (при доске 1380 мм — не менее 460 мм). Остаток этой доски идёт в начало третьего ряда —
+            так короткие стыки не образуют единую линию.</li>
+          <li><strong>Замки.</strong> Соединяйте торцевые замки под острым углом до щелчка, боковые —
+            опуская доску вниз. Замки не должны быть натянуты: оставьте зазор 10 мм у стен.</li>
+          <li><strong>Подрезка последнего ряда.</strong> Мерная доска прикладывается к стене, режьте
+            пильой или ножовкой с учётом замка. Узкие обрезки уже 150 мм не используйте — они «плывут».</li>
+          <li><strong>Плинтусы.</strong> У ламината должен оставаться свободный ход в зазоре —
+            плинтусы крепятся к стенам, а не к полу.</li>
+        </ol>
+
+        <h3>Формулы раскладки (открыто для проверки)</h3>
+        <code class="formula">Длина ряда = Длина комнаты − 2 × Отступ (10 мм)</code>
+        <code class="formula">Число рядов = ⌈ (Ширина комнаты − 2 × Отступ) / Ширина доски ⌉</code>
+        <code class="formula">Смещение ряда = Доля схемы × Длина доски (1/2 → 0,5; 1/3 → 0,333; 1/4 → 0,25)</code>
+        <code class="formula">Подрезка последнего ряда = Длина доски − Смещение (если доска не влезаетцеликом)</code>
+        <p>
+          Схема разбежки добавляет расход на подрезку: 1/2 — 0 %, 1/3 — 1 %, 1/4 — 2 %,
+          случайная — 2 %. Этот процент учитывается только в количестве досок и упаковок,
+          на «площадь с запасом по способу укладки», подложку и её стоимость не влияет.
+        </p>
+
+        <h3>Как читать схему укладки на экране</h3>
+        <ul>
+          <li><strong>Цвет досок.</strong> Серо-голубой — целая доска, оранжевый со штриховкой — подрезанная
+            доска последнего ряда по длине комнаты.</li>
+          <li><strong>Серая рамка по периметру</strong> — компенсационный отступ от стен 10 мм.</li>
+          <li><strong>Направление укладки</strong> задаётся способом укладки: прямая (со смещением, палубная) —
+            доски горизонтально; диагональ 45° и ёлочка — вся сетка повёрнута на 45°. Стрелка внизу схемы
+            показывает направление рядов.</li>
+          <li><strong>Смещение швов</strong> соответствует выбранной схеме разбежки: у 1/3 каждый чётный ряд
+            сдвинут на треть длины доски, у случайной — на величину 10–90 см.</li>
+          <li>В режиме «Общая площадь, м²» размеры для чертежа берутся из полей длины и ширины комнаты —
+            они остаются в форме даже когда скрыты.</li>
         </ul>
       </section>
     </div>

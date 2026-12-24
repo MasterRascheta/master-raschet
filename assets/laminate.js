@@ -4,6 +4,27 @@
 
   const STORAGE_KEY = "masterraschet:laminate:v1";
 
+  // Партнёрская кнопка: реальный партнёрский ID/ссылка вписывается вместо заглушки.
+  const PARTNER_PARAM = "PARTNER_PLACEHOLDER=1";
+  // Яндекс Метрика подключена в assets/export-estimate.js (счётчик 115211999).
+  const METRIKA_COUNTER_ID = 115211999;
+  const AFFILIATE_GOAL = "aff_laminate";
+
+  // Схема разбежки швов: смещение соседних рядов и доля дополнительного расхода
+  // на подрезку. extra применяется только к количеству досок/упаковок и НЕ влияет
+  // на «площадь с запасом по способу укладки», подложку и её стоимость.
+  const STAGGER = {
+    half: { name: "1/2 (шахматка)", offset: 0.5, extra: 0 },
+    third: { name: "1/3", offset: 1 / 3, extra: 0.01 },
+    quarter: { name: "1/4", offset: 0.25, extra: 0.02 },
+    random: { name: "случайная (10–90 см)", offset: null, extra: 0.02 }
+  };
+  const DEFAULT_STAGGER = "third";
+
+  // Технологический зазор от стен: в расчёте площади не участвует,
+  // используется только для чертежа схемы укладки.
+  const WALL_GAP_MM = 10;
+
   const LAYING = {
     half: { name: "Прямая со смещением 1/2", reserve: 5 },
     deck: { name: "Прямая палубная / вразбежку", reserve: 7 },
@@ -42,6 +63,13 @@
   const underlayAreaInput = document.getElementById("underlay-area");
   const underlayPriceInput = document.getElementById("underlay-price");
 
+  const staggerRadios = document.querySelectorAll('input[name="stagger"]');
+  const staggerOptions = document.querySelectorAll("[data-stagger-option]");
+
+  const layPlanSvg = document.getElementById("lay-plan-svg");
+  const layPlanCaption = document.getElementById("lay-plan-caption");
+  const printPlanButton = document.getElementById("print-plan");
+
   const netAreaOutput = document.getElementById("net-area");
   const areaReserveOutput = document.getElementById("area-reserve");
   const packsOutput = document.getElementById("packs-count");
@@ -51,6 +79,9 @@
   const laminateCostOutput = document.getElementById("laminate-cost");
   const underlayCostOutput = document.getElementById("underlay-cost");
   const totalCostOutput = document.getElementById("total-cost");
+
+  const affiliateBox = document.getElementById("affiliate-buy");
+  const affiliateLink = document.getElementById("affiliate-buy-link");
 
   const copyButton = document.getElementById("copy-estimate");
   const saveButton = document.getElementById("save-estimate");
@@ -121,6 +152,29 @@
     }
   }
 
+  function getSchemeKey() {
+    const checked = document.querySelector('input[name="stagger"]:checked');
+    return checked && Object.prototype.hasOwnProperty.call(STAGGER, checked.value)
+      ? checked.value
+      : DEFAULT_STAGGER;
+  }
+
+  function getScheme() {
+    return STAGGER[getSchemeKey()] || STAGGER[DEFAULT_STAGGER];
+  }
+
+  function syncStagger(shouldRecalculate) {
+    const key = getSchemeKey();
+    staggerOptions.forEach((option) => {
+      const input = option.querySelector("input");
+      option.classList.toggle("is-active", Boolean(input && input.checked));
+    });
+
+    if (shouldRecalculate !== false) {
+      calculate();
+    }
+  }
+
   function calculate() {
     const mode = getMode();
     let grossArea;
@@ -147,7 +201,13 @@
     const boardArea = (boardLength * boardWidth) / 1000000;
     const packArea = boardArea * boardsPack;
 
-    const packs = packArea > 0 ? safeCeil(areaReserve / packArea) : 0;
+    // Схема разбежки добавляет расход на подрезку: эффективная площадь пачки
+    // уменьшается на extra, поэтому упаковок становится больше. Площадь с запасом,
+    // подложка и их стоимости не изменяются.
+    const scheme = getScheme();
+    const effectivePackArea = packArea * (1 - scheme.extra);
+
+    const packs = effectivePackArea > 0 ? safeCeil(areaReserve / effectivePackArea) : 0;
     const boardsTotal = packs * boardsPack;
     const purchasedArea = packs * packArea;
 
@@ -193,10 +253,168 @@
       underlayArea,
       underlayRolls,
       underlayCost,
-      totalCost
+      totalCost,
+      schemeKey: getSchemeKey(),
+      schemeExtra: scheme.extra
     };
 
+    updateAffiliate(lastResult);
+    renderLayPlan();
+
     return lastResult;
+  }
+
+  // Ссылка на партнёра строится прямо в браузере из параметров расчёта.
+  function buildAffiliateUrl(result) {
+    const query = "ламинат " + result.packs + " уп";
+    return "https://market.yandex.ru/search?text=" + encodeURIComponent(query) +
+      "&" + PARTNER_PARAM;
+  }
+
+  function trackAffiliateGoal() {
+    const counter = window["yaCounter" + METRIKA_COUNTER_ID];
+    if (counter && typeof counter.reachGoal === "function") {
+      counter.reachGoal(AFFILIATE_GOAL);
+      return;
+    }
+    if (typeof window.ym === "function") {
+      window.ym(METRIKA_COUNTER_ID, "reachGoal", AFFILIATE_GOAL);
+    }
+  }
+
+  function updateAffiliate(result) {
+    if (!affiliateBox || !affiliateLink) {
+      return;
+    }
+
+    const hasResult = Boolean(result) && result.areaReserve > 0;
+    affiliateBox.hidden = !hasResult;
+
+    if (hasResult) {
+      affiliateLink.href = buildAffiliateUrl(result);
+    } else {
+      affiliateLink.setAttribute("href", "#");
+    }
+  }
+
+  // ---------- SVG-визуализация раскладки (только в браузере, без библиотек) ----------
+
+  function fmtMm(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  function renderLayPlan() {
+    if (!layPlanSvg) {
+      return;
+    }
+
+    const roomLengthM = readClamped(roomLengthInput, 0, 500, 4);
+    const roomWidthM = readClamped(roomWidthInput, 0, 500, 3);
+    const boardLength = readClamped(boardLengthInput, 100, 5000, 1380);
+    const boardWidth = readClamped(boardWidthInput, 50, 1000, 193);
+    const scheme = getScheme();
+    const laying = layingSelect.value;
+
+    const roomW = roomLengthM * 1000;
+    const roomH = roomWidthM * 1000;
+    const gap = WALL_GAP_MM;
+    const innerW = Math.max(roomW - 2 * gap, 0);
+    const innerH = Math.max(roomH - 2 * gap, 0);
+
+    if (roomW <= 0 || roomH <= 0 || boardLength <= 0 || boardWidth <= 0) {
+      layPlanSvg.innerHTML = "";
+      if (layPlanCaption) {
+        layPlanCaption.textContent = "Укажите размеры комнаты и формат доски.";
+      }
+      return;
+    }
+
+    const rows = Math.max(1, Math.floor(innerH / boardWidth));
+    const angle = (laying === "diagonal" || laying === "herringbone") ? 45 : 0;
+    const pad = 60;
+    const viewW = roomW + pad * 2;
+    const viewH = roomH + pad * 2;
+
+    // Смещение ряда: чётные ряды у стены, нечётные — сдвиг по схеме.
+    // Для «случайной» — детерминированный псевдослучайный сдвиг 10–90 см,
+    // стабильный при перерисовке.
+    const rowOffset = function (rowIndex) {
+      if (scheme.offset === null) {
+        return 100 + ((rowIndex * 137 + 71) % 81) * 10;
+      }
+      return (rowIndex % 2) * scheme.offset * boardLength;
+    };
+
+    const maxBoards = 600;
+    let boardCount = 0;
+    let truncated = false;
+    let boards = "";
+
+    for (let row = 0; row < rows && !truncated; row += 1) {
+      const y = gap + row * boardWidth;
+      const offset = rowOffset(row);
+      let x = gap - offset;
+
+      while (x < gap + innerW) {
+        if (boardCount >= maxBoards) {
+          truncated = true;
+          break;
+        }
+        const isCut = x < gap - 0.5 || x + boardLength > gap + innerW + 0.5;
+        boards += '<rect class="lay-plan__board' + (isCut ? " lay-plan__board--cut" : "") +
+          '" x="' + fmtMm(x) + '" y="' + fmtMm(y) + '" width="' + fmtMm(boardLength) +
+          '" height="' + fmtMm(boardWidth) + '"/>';
+        boardCount += 1;
+        x += boardLength;
+        if (isCut) {
+          break;
+        }
+      }
+    }
+
+    const arrowY = roomH + 32;
+    const arrowLen = Math.min(roomW, 420);
+    const arrow =
+      '<g class="lay-plan__arrow">' +
+      '<line x1="0" y1="' + fmtMm(arrowY) + '" x2="' + fmtMm(arrowLen - 12) + '" y2="' + fmtMm(arrowY) + '"/>' +
+      '<polygon points="' + fmtMm(arrowLen) + "," + fmtMm(arrowY) + " " +
+        fmtMm(arrowLen - 14) + "," + fmtMm(arrowY - 6) + " " +
+        fmtMm(arrowLen - 14) + "," + fmtMm(arrowY + 6) + '"/>' +
+      "</g>";
+
+    const rotation = angle
+      ? '<g transform="rotate(' + angle + " " + fmtMm(roomW / 2) + " " + fmtMm(roomH / 2) + ')">'
+      : "";
+    const rotationEnd = angle ? "</g>" : "";
+
+    layPlanSvg.innerHTML =
+      '<svg viewBox="0 0 ' + fmtMm(viewW) + " " + fmtMm(viewH) + '" role="img" ' +
+      'aria-label="Схема укладки ламината" preserveAspectRatio="xMidYMid meet">' +
+      '<defs><clipPath id="lay-plan-room"><rect x="0" y="0" width="' + fmtMm(roomW) +
+      '" height="' + fmtMm(roomH) + '"/></clipPath></defs>' +
+      '<g transform="translate(' + pad + "," + pad + ')">' +
+      '<rect class="lay-plan__room" x="0" y="0" width="' + fmtMm(roomW) +
+      '" height="' + fmtMm(roomH) + '"/>' +
+      '<g clip-path="url(#lay-plan-room)">' + rotation + boards + rotationEnd + "</g>" +
+      '<rect class="lay-plan__gap" x="' + fmtMm(gap) + '" y="' + fmtMm(gap) + '" width="' +
+      fmtMm(innerW) + '" height="' + fmtMm(innerH) + '"/>' +
+      '<rect class="lay-plan__room-border" x="0" y="0" width="' + fmtMm(roomW) +
+      '" height="' + fmtMm(roomH) + '"/>' +
+      arrow +
+      "</g></svg>";
+
+    if (layPlanCaption) {
+      const directionName = laying === "diagonal"
+        ? "диагональ 45°"
+        : laying === "herringbone"
+          ? "ёлочка (упрощённо как диагональ 45°)"
+          : (LAYING[laying] || LAYING.half).name;
+      layPlanCaption.textContent =
+        "Комната " + numberFormat2.format(roomLengthM) + " × " + numberFormat2.format(roomWidthM) +
+        " м · доска " + intFormat.format(boardLength) + " × " + intFormat.format(boardWidth) +
+        " мм · схема разбежки: " + scheme.name + " · направление: " + directionName +
+        " · рядов: " + rows + (truncated ? " · показана часть раскладки" : "");
+    }
   }
 
   function showToast(message) {
@@ -217,6 +435,7 @@
     const lines = [];
     lines.push("МастерРасчёт — смета: ламинат и подложка");
     lines.push("Способ укладки: " + (LAYING[layingSelect.value] || LAYING.half).name);
+    lines.push("Схема разбежки: " + getScheme().name);
     lines.push("Запас: " + intFormat.format(result.reserve) + " %");
     lines.push("Доска: " + intFormat.format(result.boardLength) + " × " +
       intFormat.format(result.boardWidth) + " мм, " + result.boardsPack + " шт. в пачке");
@@ -286,6 +505,7 @@
       roomArea: readClamped(roomAreaInput, 0, 100000, 12),
       deduct: readClamped(deductInput, 0, 100000, 0),
       laying: layingSelect.value,
+      stagger: getSchemeKey(),
       reserve: readClamped(reserveInput, 0, 100, 5),
       boardLength: readClamped(boardLengthInput, 100, 5000, 1380),
       boardWidth: readClamped(boardWidthInput, 50, 1000, 193),
@@ -339,6 +559,14 @@
     }
     if (Object.prototype.hasOwnProperty.call(LAYING, state.laying)) {
       layingSelect.value = state.laying;
+    }
+    if (Object.prototype.hasOwnProperty.call(STAGGER, state.stagger)) {
+      const staggerRadio = document.querySelector(
+        'input[name="stagger"][value="' + state.stagger + '"]'
+      );
+      if (staggerRadio) {
+        staggerRadio.checked = true;
+      }
     }
     if (Number.isFinite(Number(state.reserve))) {
       reserveInput.value = clamp(Number(state.reserve), 0, 100);
@@ -410,6 +638,10 @@
       radio.addEventListener("change", () => syncMode());
     });
 
+    staggerRadios.forEach((radio) => {
+      radio.addEventListener("change", () => syncStagger());
+    });
+
     layingSelect.addEventListener("change", () => {
       syncReserve();
       calculate();
@@ -455,11 +687,34 @@
     copyButton.addEventListener("click", copyEstimate);
     saveButton.addEventListener("click", saveEstimate);
 
+    if (affiliateLink) {
+      affiliateLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        const result = lastResult || calculate();
+        if (!result || result.areaReserve <= 0) {
+          return;
+        }
+        trackAffiliateGoal();
+        window.open(buildAffiliateUrl(result), "_blank", "noopener");
+      });
+    }
+
+    if (printPlanButton) {
+      printPlanButton.addEventListener("click", function () {
+        document.body.classList.add("printing-plan");
+        window.print();
+      });
+    }
+    window.addEventListener("afterprint", function () {
+      document.body.classList.remove("printing-plan");
+    });
+
     const restored = loadSavedEstimate();
 
     if (!restored) {
       syncMode(false);
       syncReserve();
+      syncStagger(false);
       updatePriceSuffix();
       calculate();
     }
