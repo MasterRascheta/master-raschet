@@ -10,6 +10,10 @@
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../favicon.svg">
   <link rel="stylesheet" href="../assets/style.css">
+  <!-- html2pdf.js для экспорта сметы в PDF. defer + onerror: при недоступности CDN
+       калькулятор продолжает работать, кнопка PDF сообщит об ошибке. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"
+          defer onerror="window.__html2pdfFailed = true;"></script>
   <script src="../assets/kitchen.js" defer></script>
 </head>
 <body class="theme-furniture">
@@ -291,6 +295,16 @@
           <div class="actions">
             <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
             <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+            <button class="btn btn--ghost" type="button" id="copy-link">🔗 Скопировать ссылку на расчёт</button>
+            <button class="btn btn--ghost" type="button" id="download-pdf">📄 Скачать PDF</button>
+            <button class="btn btn--ghost" type="button" id="copy-table">Копировать таблицу (для Word)</button>
+            <button class="btn btn--ghost" type="button" id="download-csv">📊 Скачать для Excel (.csv)</button>
+            <button class="btn btn--ghost" type="button" id="print-estimate">🖨 Печать / PDF</button>
+          </div>
+          <div class="field pdf-company-field">
+            <label for="kitchen-pdf-company">Название компании / Имя мастера</label>
+            <input id="kitchen-pdf-company" type="text" maxlength="120" placeholder="Например, ИП Иванов А.А." autocomplete="organization">
+            <small>Попадёт в шапку PDF-сметы.</small>
           </div>
           <p class="status" id="save-status" role="status"></p>
         </aside>
@@ -377,6 +391,51 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Контейнер PDF-сметы кухни. На экране он выведен за пределы экрана
+       (offscreen, см. style.css), поэтому html2canvas его рендерит;
+       при печати Ctrl+P виден только он. -->
+  <div id="kitchen-pdf-invoice" aria-hidden="true">
+    <h1 class="pdf-invoice__title">Смета на кухню</h1>
+    <div class="pdf-invoice__meta">
+      <div class="pdf-invoice__meta-row">
+        <span class="pdf-invoice__meta-label">Компания / мастер:</span>
+        <span id="kitchen-pdf-company-value">—</span>
+      </div>
+      <div class="pdf-invoice__meta-row">
+        <span class="pdf-invoice__meta-label">Дата расчёта:</span>
+        <span id="kitchen-pdf-date">—</span>
+      </div>
+      <div class="pdf-invoice__meta-row">
+        <span class="pdf-invoice__meta-label">Параметры кухни:</span>
+        <span id="kitchen-pdf-params">—</span>
+      </div>
+    </div>
+
+    <table class="pdf-invoice__table">
+      <thead>
+        <tr>
+          <th scope="col">№</th>
+          <th scope="col">Тип</th>
+          <th scope="col">Ширина, мм</th>
+          <th scope="col">Высота, мм</th>
+          <th scope="col">Глубина, мм</th>
+          <th scope="col">Фасад</th>
+          <th scope="col">Фурнитура</th>
+          <th scope="col">Цена, ₽</th>
+        </tr>
+      </thead>
+      <tbody id="kitchen-pdf-rows"></tbody>
+    </table>
+
+    <table class="pdf-invoice__totals">
+      <tbody id="kitchen-pdf-totals"></tbody>
+    </table>
+
+    <p class="pdf-invoice__note">
+      Расчёт справочный. Для точной сметы необходим замер и проект. Сайт МастерРасчёт.
+    </p>
+  </div>
 
   <script>
     document.getElementById("footer-year").textContent = new Date().getFullYear();
