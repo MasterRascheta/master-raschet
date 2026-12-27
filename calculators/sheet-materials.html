@@ -10,6 +10,10 @@
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../favicon.svg">
   <link rel="stylesheet" href="../assets/style.css">
+  <!-- html2pdf.js для экспорта сметы в PDF. defer + onerror: при недоступности CDN
+       калькулятор продолжает работать, кнопка PDF просто сообщит об ошибке. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"
+          defer onerror="window.__html2pdfFailed = true;"></script>
   <script src="../assets/sheet-materials.js" defer></script>
 </head>
 <body>
@@ -91,9 +95,17 @@
             </div>
 
             <div class="field">
-              <label for="edge-price">Цена кромки, ₽/м</label>
+              <label for="edge-price-thin">Цена кромки 0.4 мм за м.п.</label>
               <div class="input-suffix">
-                <input id="edge-price" type="number" min="0" max="100000" step="1" value="80" inputmode="decimal">
+                <input id="edge-price-thin" type="number" min="0" max="100000" step="1" value="80" inputmode="decimal">
+                <span>₽</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edge-price-thick">Цена кромки 2 мм за м.п.</label>
+              <div class="input-suffix">
+                <input id="edge-price-thick" type="number" min="0" max="100000" step="1" value="120" inputmode="decimal">
                 <span>₽</span>
               </div>
             </div>
@@ -127,10 +139,17 @@
             </div>
             <div class="result">
               <span class="result__label">
-                Длина кромки
-                <small class="result__note" id="edge-note">с запасом 10 %</small>
+                Кромка 0.4 мм
+                <small class="result__note" id="edge-thin-note">с запасом 10 %</small>
               </span>
-              <span class="result__value" id="edge-length">0,00 м</span>
+              <span class="result__value" id="edge-thin-length">0,00 м</span>
+            </div>
+            <div class="result">
+              <span class="result__label">
+                Кромка 2 мм
+                <small class="result__note" id="edge-thick-note">с запасом 10 %</small>
+              </span>
+              <span class="result__value" id="edge-thick-length">0,00 м</span>
             </div>
             <div class="result result--total">
               <span class="result__label">Общая стоимость</span>
@@ -155,7 +174,15 @@
 
           <div class="actions">
             <button class="btn btn--primary" type="button" id="copy-estimate">Скопировать смету</button>
+            <button class="btn btn--ghost" type="button" id="recalculate">Рассчитать</button>
             <button class="btn btn--ghost" type="button" id="save-estimate">Сохранить</button>
+            <button class="btn btn--ghost" type="button" id="copy-link">🔗 Скопировать ссылку на расчет</button>
+            <button class="btn btn--ghost" type="button" id="download-pdf">📄 Скачать PDF</button>
+          </div>
+          <div class="field pdf-company-field">
+            <label for="pdf-company">Название компании / Имя мастера</label>
+            <input id="pdf-company" type="text" maxlength="120" placeholder="Например, ИП Иванов А.А." autocomplete="organization">
+            <small>Попадёт в шапку PDF-сметы.</small>
           </div>
           <p class="status" id="save-status" role="status"></p>
         </aside>
@@ -167,15 +194,15 @@
         </h2>
 
         <div class="table-scroll">
-          <table class="details-table">
+          <table class="details-table sheet-table">
             <thead>
               <tr>
                 <th class="col-name" scope="col">Название детали</th>
                 <th class="col-num" scope="col">Длина, мм</th>
                 <th class="col-num" scope="col">Ширина, мм</th>
                 <th class="col-qty" scope="col">Кол-во, шт.</th>
-                <th class="col-edge" scope="col">Кромка по длине</th>
-                <th class="col-edge" scope="col">Кромка по ширине</th>
+                <th class="col-edge-sides" scope="col">Кромить стороны</th>
+                <th class="col-edge-type" scope="col">Тип кромки</th>
                 <th class="col-action" scope="col"><span class="visually-hidden">Действия</span></th>
               </tr>
             </thead>
@@ -188,8 +215,9 @@
         </div>
 
         <p class="result__note" style="margin-top: 12px;">
-          Кромка по длине и ширине — количество кромленных сторон: 0, 1 или 2.
-          Для каждой детали длина кромки = (длина × число длинных сторон + ширина × число коротких сторон) × количество.
+          Д1/Д2 — длинные стороны, Ш1/Ш2 — короткие. Отметьте чекбоксами, какие стороны кромить,
+          и выберите тип кромки: 0.4 мм или 2 мм. Для каждой детали длина кромки =
+          (Длина × число отмеченных длинных сторон + Ширина × число отмеченных коротких сторон) × количество.
         </p>
         <p class="result__note" style="margin-top:8px;">💡 Введите чистовые размеры детали. Калькулятор не вычитает толщину кромки из габаритов, считая их финальными.</p>
       </section>
@@ -222,14 +250,14 @@
 
         <h3>5. Длина кромки</h3>
         <p>
-          Для каждой строки учитывается количество кромленных сторон: по длине и по ширине.
-          Значение 2 означает, что кромка идёт по обеим сторонам.
+          Для каждой строки выбираются чекбоксами конкретные стороны (Д1, Д2, Ш1, Ш2) и тип кромки:
+          0.4 мм или 2 мм. Длины считаются раздельно, у каждого типа кромки своя цена за метр.
         </p>
-        <code class="formula">L кромки = Σ ((Длина × n длины + Ширина × n ширины) × Количество) / 1000</code>
-        <code class="formula">L с запасом = L кромки × (1 + Запас кромки, % / 100)</code>
+        <code class="formula">L детали = (Длина × n длинных сторон + Ширина × n коротких сторон) × Количество</code>
+        <code class="formula">L кромки 0.4 / 2 мм = Σ L детали × (1 + Запас кромки, % / 100) по соответствующему типу</code>
 
         <h3>6. Итоговая стоимость</h3>
-        <code class="formula">Стоимость = Листы × Цена листа + L с запасом × Цена кромки за метр</code>
+        <code class="formula">Стоимость = Листы × Цена листа + L₀.₄ × Цена₀.₄ + L₂ × Цена₂</code>
 
         <h3>Что важно учитывать</h3>
         <ul>
@@ -255,6 +283,49 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Контейнер PDF-сметы: скрыт на экране, виден только при печати (Ctrl+P)
+       и временно — на время генерации документа html2pdf.js. -->
+  <div id="pdf-invoice" aria-hidden="true">
+    <h1 class="pdf-invoice__title">Смета на материалы</h1>
+    <div class="pdf-invoice__meta">
+      <div class="pdf-invoice__meta-row">
+        <span class="pdf-invoice__meta-label">Компания / мастер:</span>
+        <span id="pdf-invoice-company">—</span>
+      </div>
+      <div class="pdf-invoice__meta-row">
+        <span class="pdf-invoice__meta-label">Дата расчёта:</span>
+        <span id="pdf-invoice-date">—</span>
+      </div>
+      <div class="pdf-invoice__meta-row">
+        <span class="pdf-invoice__meta-label">Лист (Л × Ш, мм):</span>
+        <span id="pdf-invoice-sheet">—</span>
+      </div>
+    </div>
+
+    <table class="pdf-invoice__table">
+      <thead>
+        <tr>
+          <th scope="col">№</th>
+          <th scope="col">Название детали</th>
+          <th scope="col">Длина, мм</th>
+          <th scope="col">Ширина, мм</th>
+          <th scope="col">Кол-во, шт.</th>
+          <th scope="col">Кромка</th>
+          <th scope="col">Сумма, ₽</th>
+        </tr>
+      </thead>
+      <tbody id="pdf-invoice-rows"></tbody>
+    </table>
+
+    <table class="pdf-invoice__totals">
+      <tbody id="pdf-invoice-totals"></tbody>
+    </table>
+
+    <p class="pdf-invoice__note">
+      Расчёт справочный. Проверьте размеры и цены перед покупкой. Сайт МастерРасчёт.
+    </p>
+  </div>
+
   <template id="row-template">
     <tr class="detail-row">
       <td><input type="text" class="detail-name" value="" placeholder="Например, боковина" maxlength="80" aria-label="Название детали"></td>
@@ -262,17 +333,18 @@
       <td><input type="number" class="detail-width" min="1" max="20000" step="1" value="400" inputmode="numeric" aria-label="Ширина детали, мм"></td>
       <td><input type="number" class="detail-qty" min="1" max="1000" step="1" value="1" inputmode="numeric" aria-label="Количество деталей"></td>
       <td>
-        <select class="detail-edge-length" aria-label="Кромка по длине">
-          <option value="0">0</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-        </select>
+        <!-- Компактный выбор кромленых сторон: Д1, Д2, Ш1, Ш2 -->
+        <div class="edge-sides" role="group" aria-label="Стороны, которые нужно окромить">
+          <label class="edge-sides__option"><input type="checkbox" class="edge-side" data-side="d1"><span>Д1</span></label>
+          <label class="edge-sides__option"><input type="checkbox" class="edge-side" data-side="d2"><span>Д2</span></label>
+          <label class="edge-sides__option"><input type="checkbox" class="edge-side" data-side="s1"><span>Ш1</span></label>
+          <label class="edge-sides__option"><input type="checkbox" class="edge-side" data-side="s2"><span>Ш2</span></label>
+        </div>
       </td>
       <td>
-        <select class="detail-edge-width" aria-label="Кромка по ширине">
-          <option value="0">0</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
+        <select class="edge-type" aria-label="Тип кромки">
+          <option value="0.4" selected>0.4 мм</option>
+          <option value="2">2 мм</option>
         </select>
       </td>
       <td><button class="btn-remove" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>

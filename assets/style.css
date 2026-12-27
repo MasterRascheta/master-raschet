@@ -947,6 +947,215 @@ body[class*="theme-"] .card__tag {
   width: 92px;
 }
 
+/* Калькулятор ЛДСП: компактный выбор кромленых сторон (Д1, Д2, Ш1, Ш2) */
+
+.details-table.sheet-table {
+  min-width: 820px;
+}
+
+.details-table .col-edge-sides {
+  width: 168px;
+}
+
+.details-table .col-edge-type {
+  width: 96px;
+}
+
+.edge-sides {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.edge-sides__option {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.edge-sides__option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.edge-sides__option span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.edge-sides__option:hover span {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.edge-sides__option input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.edge-sides__option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.details-table .edge-type {
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 6px;
+  font-size: 0.86rem;
+}
+
+/* ---------- PDF-смета (экспорт html2pdf.js и печать Ctrl+P) ---------- */
+
+/* На экране контейнер скрыт: его содержимое видно только при печати
+   или во временную видимость на время генерации PDF. */
+#pdf-invoice {
+  display: none;
+  color: #16232f;
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Класс .is-rendering делает контейнер видимым только для html2pdf,
+   не влияя на поток страницы. */
+#pdf-invoice.is-rendering {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 720px;
+  padding: 24px;
+}
+
+.pdf-invoice__title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  color: #145d8a;
+}
+
+.pdf-invoice__meta {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #d8e0e8;
+  border-radius: 8px;
+  background: #f7f9fb;
+}
+
+.pdf-invoice__meta-row {
+  display: flex;
+  gap: 8px;
+}
+
+.pdf-invoice__meta-label {
+  min-width: 170px;
+  color: #4b5b6b;
+  font-weight: 600;
+}
+
+.pdf-invoice__table {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.pdf-invoice__table th,
+.pdf-invoice__table td {
+  padding: 6px 8px;
+  border: 1px solid #d8e0e8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pdf-invoice__table th {
+  background: #e5f0f8;
+  color: #0d4668;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pdf-invoice__table td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pdf-invoice__totals {
+  width: 100%;
+  margin: 0 0 14px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pdf-invoice__totals td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.pdf-invoice__totals td.is-value {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pdf-invoice__totals tr.is-total td {
+  border-top: 2px solid #145d8a;
+  border-bottom: 0;
+  font-size: 15px;
+  color: #145d8a;
+}
+
+.pdf-invoice__note {
+  margin: 0;
+  color: #71808f;
+  font-size: 11px;
+}
+
+.pdf-company-field {
+  margin-top: 10px;
+}
+
+/* Печать: показываем только смету, скрываем весь остальной сайт. */
+@media print {
+  body > *:not(#pdf-invoice) {
+    display: none !important;
+  }
+
+  #pdf-invoice {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    width: auto !important;
+    padding: 0 !important;
+  }
+
+  /* Таблица не должна разрываться между страницами посередине строки. */
+  .pdf-invoice__table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
 .details-table .col-coating {
   width: 156px;
 }
