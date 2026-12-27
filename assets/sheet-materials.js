@@ -570,6 +570,18 @@
     }
   }
 
+  // Перед печатью (Ctrl+P или кнопка «Печать / PDF» в панели экспорта)
+  // контейнер сметы должен содержать актуальные данные: CSS @media print
+  // скрывает всю страницу кроме #pdf-invoice, и если контейнер пуст,
+  // печать даёт белую страницу.
+  function prepareInvoiceForPrint() {
+    try {
+      fillPdfInvoice(calculate());
+    } catch (error) {
+      // Ошибка заполнения не должна блокировать печать.
+    }
+  }
+
   function collectState() {
     return {
       version: 2,
@@ -981,6 +993,19 @@
     if (pdfButton) {
       pdfButton.addEventListener("click", generatePDF);
     }
+
+    // Заполняем контейнер сметы перед любой печатью этой страницы.
+    window.addEventListener("beforeprint", prepareInvoiceForPrint);
+
+    // Fallback для браузеров без beforeprint: перехватываем клик по кнопке
+    // «Печать / PDF» в панели экспорта (export-estimate.js) в фазе capture,
+    // чтобы контейнер заполнился до вызова window.print().
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target && target.closest && target.closest('[data-export-action="print"]')) {
+        prepareInvoiceForPrint();
+      }
+    }, true);
     if (copyLinkButton) {
       copyLinkButton.addEventListener("click", copyLink);
     }

@@ -1151,6 +1151,20 @@ body[class*="theme-"] .card__tag {
     z-index: auto !important;
   }
 
+  /* Явно показываем смету: внутри контейнера не должно остаться
+     скрытых потомков (наследники display:none из экранной вёрстки). */
+  #pdf-invoice,
+  #pdf-invoice *,
+  #kitchen-pdf-invoice,
+  #kitchen-pdf-invoice * {
+    visibility: visible !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
   /* Таблица не должна разрываться между страницами посередине строки. */
   .pdf-invoice__table tr {
     break-inside: avoid;
