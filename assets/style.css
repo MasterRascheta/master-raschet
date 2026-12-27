@@ -1024,25 +1024,21 @@ body[class*="theme-"] .card__tag {
 
 /* ---------- PDF-смета (экспорт html2pdf.js и печать Ctrl+P) ---------- */
 
-/* На экране контейнер скрыт: его содержимое видно только при печати
-   или во временную видимость на время генерации PDF. */
-#pdf-invoice {
-  display: none;
-  color: #16232f;
+/* Контейнер НЕ скрываем через display:none — html2canvas не рендерит
+   элементы без layout. Уводим его за пределы экрана: пользователь его
+   не видит, но html2canvas может снять его в PDF. */
+#pdf-invoice,
+#kitchen-pdf-invoice {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 800px;
+  padding: 20px;
   background: #ffffff;
+  color: #16232f;
   font-size: 13px;
   line-height: 1.5;
-}
-
-/* Класс .is-rendering делает контейнер видимым только для html2pdf,
-   не влияя на поток страницы. */
-#pdf-invoice.is-rendering {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: -10000px;
-  width: 720px;
-  padding: 24px;
+  z-index: -1;
 }
 
 .pdf-invoice__title {
@@ -1135,18 +1131,24 @@ body[class*="theme-"] .card__tag {
   margin-top: 10px;
 }
 
-/* Печать: показываем только смету, скрываем весь остальной сайт. */
+/* Печать: показываем только смету, скрываем весь остальной сайт.
+   :has() ограничивает правило страницами, где есть PDF-контейнер,
+   чтобы не ломать печать остальных калькуляторов. */
 @media print {
-  body > *:not(#pdf-invoice) {
+  body:has(#pdf-invoice) > *:not(#pdf-invoice),
+  body:has(#kitchen-pdf-invoice) > *:not(#kitchen-pdf-invoice) {
     display: none !important;
   }
 
-  #pdf-invoice {
+  #pdf-invoice,
+  #kitchen-pdf-invoice {
     display: block !important;
     position: static !important;
     left: auto !important;
+    top: auto !important;
     width: auto !important;
     padding: 0 !important;
+    z-index: auto !important;
   }
 
   /* Таблица не должна разрываться между страницами посередине строки. */

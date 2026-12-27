@@ -521,62 +521,52 @@
       moneyFormat.format(Math.round(result.totalCost)) + " ₽", true);
   }
 
-  // Генерация PDF: контейнер становится видимым, html2pdf снимает его
-  // изображение и сохраняет файл, затем контейнер снова скрывается.
-  function downloadPdf() {
-    if (!pdfButton) {
+  // Генерация PDF. Контейнер #pdf-invoice всегда находится вне экрана
+  // (offscreen, см. style.css) — display:none использовать нельзя,
+  // html2canvas не рендерит элементы без layout и отдаёт пустой файл.
+  async function generatePDF() {
+    // Явная проверка загрузки библиотеки.
+    if (typeof window.html2pdf === "undefined") {
+      alert("Библиотека PDF не загружена. Проверьте подключение html2pdf.js");
       return;
     }
 
-    // Библиотека могла не загрузиться (CDN недоступен) — сообщаем и не падаем.
-    if (typeof window.html2pdf !== "function" || window.__html2pdfFailed) {
-      showToast("PDF-библиотека не загрузилась. Проверьте подключение к интернету.");
+    const element = document.getElementById("pdf-invoice");
+    if (!element) {
       return;
     }
 
-    const invoice = document.getElementById("pdf-invoice");
-    if (!invoice) {
-      return;
+    if (pdfButton) {
+      pdfButton.disabled = true;
     }
-
-    // Актуальные данные из текущего расчёта.
-    const result = calculate();
-    fillPdfInvoice(result);
-
-    // Блокируем кнопку на время генерации, чтобы избежать повторных кликов.
-    pdfButton.disabled = true;
-    invoice.classList.add("is-rendering");
-    invoice.setAttribute("aria-hidden", "false");
-
-    const finish = () => {
-      invoice.classList.remove("is-rendering");
-      invoice.setAttribute("aria-hidden", "true");
-      pdfButton.disabled = false;
-    };
 
     try {
-      window.html2pdf()
+      // Перед генерацией обязательно заполняем контейнер актуальными данными.
+      const result = calculate();
+      fillPdfInvoice(result);
+      console.log("PDF: контейнер заполнен");
+
+      console.log("PDF: начинаю генерацию");
+      await window.html2pdf()
         .set({
           margin: 10,
           filename: "smeta_ldsp.pdf",
           image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         })
-        .from(invoice)
-        .save()
-        .then(() => {
-          finish();
-          showToast("PDF-смета сформирована");
-        })
-        .catch(() => {
-          finish();
-          showToast("Не удалось сформировать PDF");
-        });
+        .from(element)
+        .save();
+
+      console.log("PDF: файл сохранён");
+      showToast("PDF-смета сформирована");
     } catch (error) {
-      // Синхронная ошибка библиотеки — тоже скрываем контейнер.
-      finish();
-      showToast("Не удалось сформировать PDF");
+      console.error("PDF generation error:", error);
+      alert("Ошибка генерации PDF: " + (error && error.message ? error.message : error));
+    } finally {
+      if (pdfButton) {
+        pdfButton.disabled = false;
+      }
     }
   }
 
@@ -989,7 +979,7 @@
     copyButton.addEventListener("click", copyEstimate);
     saveButton.addEventListener("click", saveEstimate);
     if (pdfButton) {
-      pdfButton.addEventListener("click", downloadPdf);
+      pdfButton.addEventListener("click", generatePDF);
     }
     if (copyLinkButton) {
       copyLinkButton.addEventListener("click", copyLink);

@@ -3,6 +3,15 @@
   "use strict";
 
   const STORAGE_KEY = "masterraschet:kitchen:v1";
+  // Дополнительный ключ из ТЗ: данные дублируются, при чтении он в приоритете.
+  const STORAGE_KEY_ALT = "kitchen_calc_data";
+
+  // Ключи состояния в адресной строке.
+  const URL_KEYS = [
+    "len", "ah", "waste", "awaste", "th", "ldsp", "mod", "w", "h", "d",
+    "fm", "fp", "doors", "dh", "dw", "tm", "tp", "am", "ap", "hp", "rp",
+    "dr", "modules", "total"
+  ];
 
   const MATERIALS = {
     "mdf-film": { name: "МДФ плёнка", factor: 1 },
@@ -52,6 +61,12 @@
   const detailsBody = document.getElementById("details-body");
   const copyButton = document.getElementById("copy-estimate");
   const saveButton = document.getElementById("save-estimate");
+  const copyLinkButton = document.getElementById("copy-link");
+  const pdfButton = document.getElementById("download-pdf");
+  const copyTableButton = document.getElementById("copy-table");
+  const csvButton = document.getElementById("download-csv");
+  const printButton = document.getElementById("print-estimate");
+  const pdfCompanyInput = document.getElementById("kitchen-pdf-company");
   const saveStatus = document.getElementById("save-status");
   const toast = document.getElementById("toast");
 
@@ -395,6 +410,461 @@
     showToast(copied ? "Смета скопирована" : "Не удалось скопировать смету");
   }
 
+  // --- Состояние в URL ---------------------------------------------------
+  // Компактная сериализация формы в параметры адресной строки.
+  // Скалярные поля дают точное восстановление, массив modules — человекочитаемый
+  // снимок модулей в формате ТЗ: [{"type":"base","w":600,"h":850,"d":600,...}]
+  function buildUrlParams(result) {
+    const params = new URLSearchParams();
+
+    params.set("len", String(result.kitchenLength));
+    params.set("ah", String(result.apronHeight));
+    params.set("waste", String(result.waste));
+    params.set("awaste", String(result.apronWaste));
+    params.set("th", String(result.thickness));
+    params.set("ldsp", String(result.ldsPrice));
+    params.set("mod", String(result.modules));
+    params.set("w", String(result.avgWidth));
+    params.set("h", String(result.bodyHeight));
+    params.set("d", String(result.bodyDepth));
+    params.set("fm", result.facadeMat);
+    params.set("fp", String(result.facadePrice));
+    params.set("doors", String(result.doors));
+    params.set("dh", String(result.doorH));
+    params.set("dw", String(result.doorW));
+    params.set("tm", result.topMat);
+    params.set("tp", String(result.topPrice));
+    params.set("am", result.apronMat);
+    params.set("ap", String(result.apronPrice));
+    params.set("hp", String(result.hingePrice));
+    params.set("rp", String(result.runnerPrice));
+    params.set("dr", String(result.drawers));
+    params.set("total", String(Math.round(result.total)));
+
+    // Снимок модулей: количество и параметры берутся из формы.
+    const fittings = result.drawers > 0 ? "blum" : "standard";
+    const modules = [];
+    for (let i = 0; i < result.modules; i += 1) {
+      modules.push({
+        type: "base",
+        w: result.avgWidth,
+        h: result.bodyHeight,
+        d: result.bodyDepth,
+        facade: result.facadeMat,
+        fittings: fittings
+      });
+    }
+    params.set("modules", JSON.stringify(modules));
+
+    return params;
+  }
+
+  // Обновление URL без перезагрузки страницы.
+  function updateUrl() {
+    if (!window.history || typeof window.history.replaceState !== "function") {
+      return;
+    }
+
+    const query = buildUrlParams(calculate()).toString();
+    const url = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+
+    try {
+      window.history.replaceState(null, "", url);
+    } catch (error) {
+      // Например, в file:// часть браузеров запрещает replaceState —
+      // на работу калькулятора это не влияет.
+    }
+  }
+
+  // Чтение параметров из URL. Возвращает null (параметров нет)
+  // или { state } для applyState. Повреждённые значения игнорируются.
+  function parseUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    const hasParams = URL_KEYS.some((key) => params.has(key));
+
+    if (!hasParams) {
+      return null;
+    }
+
+    const state = {};
+
+    // Скалярные поля.
+    const numericFields = [
+      ["kitchenLength", "len", 1, 10],
+      ["apronHeight", "ah", 400, 800],
+      ["waste", "waste", 0, 30],
+      ["apronWaste", "awaste", 0, 20],
+      ["ldsPrice", "ldsp", 0, 100000],
+      ["modules", "mod", 1, 20],
+      ["avgWidth", "w", 300, 1200],
+      ["bodyHeight", "h", 600, 900],
+      ["bodyDepth", "d", 400, 700],
+      ["facadePrice", "fp", 0, 500000],
+      ["doors", "doors", 0, 40],
+      ["doorH", "dh", 200, 900],
+      ["doorW", "dw", 200, 800],
+      ["topPrice", "tp", 0, 100000],
+      ["apronPrice", "ap", 0, 100000],
+      ["hingePrice", "hp", 0, 5000],
+      ["runnerPrice", "rp", 0, 20000],
+      ["drawers", "dr", 0, 20]
+    ];
+
+    numericFields.forEach((field) => {
+      const key = field[0];
+      const param = field[1];
+      if (params.has(param)) {
+        const value = toNumber(params.get(param), NaN);
+        if (Number.isFinite(value)) {
+          state[key] = value;
+        }
+      }
+    });
+
+    const thickness = parseInt(params.get("th"), 10);
+    if (Number.isFinite(thickness)) {
+      state.thickness = thickness;
+    }
+    ["facadeMat", "topMat", "apronMat"].forEach((key) => {
+      const param = key === "facadeMat" ? "fm" : (key === "topMat" ? "tm" : "am");
+      if (params.has(param)) {
+        state[key] = params.get(param);
+      }
+    });
+
+    // Массив modules: используем как запасной источник, если скалярных полей нет.
+    if (params.has("modules")) {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(params.get("modules"));
+      } catch (error) {
+        // Битый JSON просто игнорируем — страница не ломается.
+      }
+
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const first = parsed[0];
+        if (first && typeof first === "object") {
+          if (state.modules === undefined) {
+            state.modules = clamp(parsed.length, 1, 20);
+          }
+          if (state.avgWidth === undefined) {
+            state.avgWidth = toNumber(first.w, NaN);
+          }
+          if (state.bodyHeight === undefined) {
+            state.bodyHeight = toNumber(first.h, NaN);
+          }
+          if (state.bodyDepth === undefined) {
+            state.bodyDepth = toNumber(first.d, NaN);
+          }
+          if (state.facadeMat === undefined && typeof first.facade === "string") {
+            state.facadeMat = first.facade;
+          }
+        }
+      }
+    }
+
+    return { state: state };
+  }
+
+  // --- Копирование ссылки на расчёт --------------------------------------
+
+  function copyLink() {
+    updateUrl();
+    const url = window.location.href;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url)
+        .then(() => showToast("Ссылка скопирована!"))
+        .catch(() => {
+          const copied = fallbackCopy(url);
+          showToast(copied ? "Ссылка скопирована!" : "Не удалось скопировать ссылку");
+        });
+      return;
+    }
+
+    const copied = fallbackCopy(url);
+    showToast(copied ? "Ссылка скопирована!" : "Не удалось скопировать ссылку");
+  }
+
+  // --- Экспорт в PDF ------------------------------------------------------
+
+  // Заполнение скрытого контейнера #kitchen-pdf-invoice данными расчёта.
+  function fillKitchenPdfInvoice(result) {
+    const invoice = document.getElementById("kitchen-pdf-invoice");
+    if (!invoice) {
+      return;
+    }
+
+    const company = pdfCompanyInput && pdfCompanyInput.value.trim()
+      ? pdfCompanyInput.value.trim()
+      : "—";
+    const date = new Date().toLocaleDateString("ru-RU", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    });
+
+    document.getElementById("kitchen-pdf-company-value").textContent = company;
+    document.getElementById("kitchen-pdf-date").textContent = date;
+    document.getElementById("kitchen-pdf-params").textContent =
+      "Длина " + numberFormat2.format(result.kitchenLength) + " пог.м · модулей " +
+      numberFormat0.format(result.modules) + " шт. · " +
+      numberFormat0.format(result.avgWidth) + "×" + numberFormat0.format(result.bodyHeight) +
+      "×" + numberFormat0.format(result.bodyDepth) + " мм · ЛДСП " + result.thickness + " мм";
+
+    // Таблица модулей. Данные выводятся только через textContent.
+    const rowsBody = document.getElementById("kitchen-pdf-rows");
+    rowsBody.innerHTML = "";
+
+    const fittingsText = "Петли + направляющие";
+    const modulesCostPerUnit = result.modules > 0
+      ? (result.bodyCost + result.facadeCost + result.hardwareCost) / result.modules
+      : 0;
+
+    for (let i = 0; i < result.modules; i += 1) {
+      const tr = document.createElement("tr");
+      const cells = [
+        { text: String(i + 1), num: true },
+        { text: "Базовый модуль" },
+        { text: numberFormat0.format(result.avgWidth), num: true },
+        { text: numberFormat0.format(result.bodyHeight), num: true },
+        { text: numberFormat0.format(result.bodyDepth), num: true },
+        { text: result.facadeMatName },
+        { text: fittingsText },
+        { text: moneyFormat.format(Math.round(modulesCostPerUnit)) + " ₽", num: true }
+      ];
+      cells.forEach((cell) => {
+        const td = document.createElement("td");
+        td.textContent = cell.text;
+        if (cell.num) td.className = "is-num";
+        tr.appendChild(td);
+      });
+      rowsBody.appendChild(tr);
+    }
+
+    // Итоговый блок.
+    const totalsBody = document.getElementById("kitchen-pdf-totals");
+    totalsBody.innerHTML = "";
+
+    const addTotal = (label, value, isTotal) => {
+      const tr = document.createElement("tr");
+      if (isTotal) tr.className = "is-total";
+      const labelCell = document.createElement("td");
+      labelCell.textContent = label;
+      const valueCell = document.createElement("td");
+      valueCell.className = "is-value";
+      valueCell.textContent = value;
+      tr.appendChild(labelCell);
+      tr.appendChild(valueCell);
+      totalsBody.appendChild(tr);
+    };
+
+    addTotal("Стоимость корпусов (" + result.thickness + " мм ЛДСП)",
+      moneyFormat.format(Math.round(result.bodyCost)) + " ₽");
+    addTotal("Стоимость фасадов (" + result.facadeMatName + ")",
+      moneyFormat.format(Math.round(result.facadeCost)) + " ₽");
+    addTotal("Стоимость фурнитуры (петли " + numberFormat0.format(result.hinges) +
+      " шт., направляющие " + numberFormat0.format(result.runners) + " компл.)",
+      moneyFormat.format(Math.round(result.hardwareCost)) + " ₽");
+    addTotal("Стоимость столешницы (" + result.topMatName + ")",
+      moneyFormat.format(Math.round(result.topCost)) + " ₽");
+    addTotal("Стоимость фартука (" + result.apronMatName + ")",
+      moneyFormat.format(Math.round(result.apronCost)) + " ₽");
+    addTotal("Общая сумма", moneyFormat.format(Math.round(result.total)) + " ₽", true);
+  }
+
+  // Генерация PDF. Контейнер всегда offscreen (см. style.css):
+  // display:none использовать нельзя — html2canvas отдаст пустой файл.
+  async function generatePDF() {
+    if (typeof window.html2pdf === "undefined") {
+      alert("Библиотека PDF не загружена. Проверьте подключение html2pdf.js");
+      return;
+    }
+
+    const element = document.getElementById("kitchen-pdf-invoice");
+    if (!element) {
+      return;
+    }
+
+    if (pdfButton) {
+      pdfButton.disabled = true;
+    }
+
+    try {
+      // Перед генерацией обязательно заполняем контейнер актуальными данными.
+      const result = calculate();
+      fillKitchenPdfInvoice(result);
+      console.log("PDF: контейнер заполнен");
+
+      console.log("PDF: начинаю генерацию");
+      await window.html2pdf()
+        .set({
+          margin: 10,
+          filename: "smeta_kuhnya.pdf",
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        })
+        .from(element)
+        .save();
+
+      console.log("PDF: файл сохранён");
+      showToast("PDF-смета сформирована");
+    } catch (error) {
+      console.error("PDF generation error:", error);
+      alert("Ошибка генерации PDF: " + (error && error.message ? error.message : error));
+    } finally {
+      if (pdfButton) {
+        pdfButton.disabled = false;
+      }
+    }
+  }
+
+  // --- Печать / Word / Excel ---------------------------------------------
+
+  // Печать: перед диалогом печати контейнер должен содержать актуальные данные.
+  function printEstimate() {
+    fillKitchenPdfInvoice(calculate());
+    window.print();
+  }
+
+  // HTML-таблица сметы для вставки в Word.
+  function buildEstimateHtmlTable(result) {
+    const escapeHtml = (value) => String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    const rowsHtml = result.detailRows.map((item) => {
+      return "<tr>" +
+        "<td>" + escapeHtml(item.position) + "</td>" +
+        "<td>" + escapeHtml(item.material) + "</td>" +
+        "<td>" + escapeHtml(numberFormat2.format(item.qty)) + "</td>" +
+        "<td>" + escapeHtml(item.unit) + "</td>" +
+        "<td>" + escapeHtml(moneyFormat.format(Math.round(item.cost))) + " ₽</td>" +
+        "</tr>";
+    }).join("");
+
+    return "<table border=\"1\" cellpadding=\"4\" cellspacing=\"0\">" +
+      "<thead><tr><th>Позиция</th><th>Материал</th><th>Кол-во</th><th>Ед.</th><th>Стоимость</th></tr></thead>" +
+      "<tbody>" + rowsHtml + "</tbody>" +
+      "<tfoot><tr><td colspan=\"4\">ИТОГО</td><td>" +
+      escapeHtml(moneyFormat.format(Math.round(result.total))) + " ₽</td></tr></tfoot>" +
+      "</table>";
+  }
+
+  function copyTableHtml(result) {
+    const html = buildEstimateHtmlTable(result);
+    const text = buildEstimateText(result);
+
+    // Современный путь: ClipboardItem с text/html.
+    if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+      try {
+        const item = new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" })
+        });
+        navigator.clipboard.write([item])
+          .then(() => showToast("Таблица скопирована — вставьте в Word"))
+          .catch(() => copyTableHtmlFallback(html, text));
+        return;
+      } catch (error) {
+        // ClipboardItem не поддерживается — используем fallback.
+      }
+    }
+
+    copyTableHtmlFallback(html, text);
+  }
+
+  function copyTableHtmlFallback(html, text) {
+    // Fallback: вставляем HTML во временный контейнер и копируем выделение.
+    const holder = document.createElement("div");
+    holder.innerHTML = html;
+    holder.setAttribute("contenteditable", "true");
+    holder.style.position = "fixed";
+    holder.style.left = "-9999px";
+    document.body.appendChild(holder);
+
+    const range = document.createRange();
+    range.selectNodeContents(holder);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+    selection.removeAllRanges();
+    document.body.removeChild(holder);
+
+    if (!copied) {
+      copied = fallbackCopy(text);
+    }
+    showToast(copied ? "Таблица скопирована — вставьте в Word" : "Не удалось скопировать таблицу");
+  }
+
+  // CSV с данными модулей и итогами. Разделитель «;» и BOM — для Excel в RU-локали.
+  function downloadCsv() {
+    const result = calculate();
+
+    const csvEscape = (value) => {
+      const text = String(value);
+      return /[;"\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text;
+    };
+
+    const lines = [];
+    lines.push(["Тип", "Ширина, мм", "Высота, мм", "Глубина, мм", "Фасад", "Фурнитура", "Цена, ₽"].join(";"));
+
+    const fittings = result.drawers > 0 ? "blum" : "standard";
+    const modulesCostPerUnit = result.modules > 0
+      ? (result.bodyCost + result.facadeCost + result.hardwareCost) / result.modules
+      : 0;
+
+    for (let i = 0; i < result.modules; i += 1) {
+      lines.push([
+        "Базовый модуль",
+        result.avgWidth,
+        result.bodyHeight,
+        result.bodyDepth,
+        result.facadeMatName,
+        fittings,
+        Math.round(modulesCostPerUnit)
+      ].map(csvEscape).join(";"));
+    }
+
+    lines.push("");
+    lines.push(["Позиция", "Материал", "Кол-во", "Ед.", "Стоимость, ₽"].map(csvEscape).join(";"));
+    result.detailRows.forEach((item) => {
+      lines.push([
+        item.position,
+        item.material,
+        numberFormat2.format(item.qty),
+        item.unit,
+        Math.round(item.cost)
+      ].map(csvEscape).join(";"));
+    });
+
+    lines.push(["ИТОГО", "", "", "", Math.round(result.total)].map(csvEscape).join(";"));
+
+    // BOM в начале — чтобы Excel корректно распознал кириллицу.
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
+      type: "text/csv;charset=utf-8;"
+    });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = "smeta_kuhnya.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showToast("CSV-файл скачан");
+  }
+
   function collectState() {
     return {
       version: 1,
@@ -426,9 +896,12 @@
 
   function saveEstimate() {
     const state = collectState();
+    const payload = JSON.stringify(state);
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Пишем в оба ключа: основной и совместимый.
+      localStorage.setItem(STORAGE_KEY, payload);
+      localStorage.setItem(STORAGE_KEY_ALT, payload);
       const time = new Date(state.savedAt).toLocaleString("ru-RU", {
         day: "2-digit",
         month: "2-digit",
@@ -498,7 +971,8 @@
     let raw = null;
 
     try {
-      raw = localStorage.getItem(STORAGE_KEY);
+      // Приоритет у нового ключа, затем старое сохранение.
+      raw = localStorage.getItem(STORAGE_KEY_ALT) || localStorage.getItem(STORAGE_KEY);
     } catch (error) {
       return false;
     }
@@ -525,14 +999,20 @@
       return;
     }
 
+    // Любое изменение формы пересчитывает результат и обновляет URL.
+    const syncAndRecalculate = () => {
+      calculate();
+      updateUrl();
+    };
+
     document.addEventListener("input", (event) => {
       if (event.target instanceof HTMLInputElement && event.target.type === "number") {
-        calculate();
+        syncAndRecalculate();
       }
     });
 
     document.addEventListener("change", (event) => {
-      calculate();
+      syncAndRecalculate();
     });
 
     document.addEventListener("focusout", (event) => {
@@ -541,7 +1021,7 @@
         return;
       }
       clampInputToRange(input);
-      calculate();
+      syncAndRecalculate();
     });
 
     if (copyButton) {
@@ -549,6 +1029,30 @@
     }
     if (saveButton) {
       saveButton.addEventListener("click", saveEstimate);
+    }
+    if (copyLinkButton) {
+      copyLinkButton.addEventListener("click", copyLink);
+    }
+    if (pdfButton) {
+      pdfButton.addEventListener("click", generatePDF);
+    }
+    if (copyTableButton) {
+      copyTableButton.addEventListener("click", () => copyTableHtml(calculate()));
+    }
+    if (csvButton) {
+      csvButton.addEventListener("click", downloadCsv);
+    }
+    if (printButton) {
+      printButton.addEventListener("click", printEstimate);
+    }
+
+    // Приоритет: параметры URL > сохранённая смета > состояние по умолчанию.
+    const urlState = parseUrlState();
+
+    if (urlState) {
+      applyState(urlState.state);
+      updateUrl();
+      return;
     }
 
     const restored = loadSavedEstimate();
