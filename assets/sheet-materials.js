@@ -2,6 +2,10 @@
 (function () {
   "use strict";
 
+  // Кнопка «Скачать PDF» обрабатывается этим скриптом — общий модуль
+  // assets/pdf-export.js не должен добавлять свою кнопку на страницу.
+  window.smetaPdfCustom = true;
+
   const STORAGE_KEY = "masterraschet:sheet-materials:v1";
   const PRESETS = {
     "2800x2070": { length: 2800, width: 2070 },
@@ -521,53 +525,78 @@
       moneyFormat.format(Math.round(result.totalCost)) + " ₽", true);
   }
 
-  // Генерация PDF. Контейнер #pdf-invoice всегда находится вне экрана
-  // (offscreen, см. style.css) — display:none использовать нельзя,
-  // html2canvas не рендерит элементы без layout и отдаёт пустой файл.
-  async function generatePDF() {
-    // Явная проверка загрузки библиотеки.
-    if (typeof window.html2pdf === "undefined") {
-      alert("Библиотека PDF не загружена. Проверьте подключение html2pdf.js");
+  // Генерация PDF через общий модуль assets/pdf-export.js:
+  // смета открывается в новом окне и уходит в диалог печати («Сохранить как PDF»).
+  function generatePDF() {
+    if (typeof window.generateSmetaPDF !== "function") {
+      alert("Модуль PDF не загружен. Проверьте подключение assets/pdf-export.js");
       return;
     }
 
-    const element = document.getElementById("pdf-invoice");
-    if (!element) {
-      return;
-    }
+    const result = calculate();
+    const company = pdfCompanyInput && pdfCompanyInput.value.trim()
+      ? pdfCompanyInput.value.trim()
+      : "МастерРасчёт";
 
-    if (pdfButton) {
-      pdfButton.disabled = true;
-    }
+    // Детали: название, размеры, количество, кромка и сумма по кромке.
+    const details = result.rows.map((row, index) => {
+      const meters = rowEdgeMeters(row);
+      const pricePerMeter = row.edgeType === "2"
+        ? result.pricePerMeterThick
+        : result.pricePerMeterThin;
+      const edgeCost = meters * pricePerMeter;
+      const edgeText = row.sides.length
+        ? describeSides(row.sides) + " · " + row.edgeType + " мм"
+        : "—";
 
-    try {
-      // Перед генерацией обязательно заполняем контейнер актуальными данными.
-      const result = calculate();
-      fillPdfInvoice(result);
-      console.log("PDF: контейнер заполнен");
+      return {
+        cells: [
+          String(index + 1),
+          row.name,
+          numberFormat0.format(row.length),
+          numberFormat0.format(row.width),
+          String(row.qty),
+          edgeText,
+          moneyFormat.format(Math.round(edgeCost)) + " ₽"
+        ]
+      };
+    });
 
-      console.log("PDF: начинаю генерацию");
-      await window.html2pdf()
-        .set({
-          margin: 10,
-          filename: "smeta_ldsp.pdf",
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        })
-        .from(element)
-        .save();
+    const totals = [
+      ["Лист", result.sheet.length + " × " + result.sheet.width + " мм"],
+      ["Чистая площадь", numberFormat2.format(result.netArea) + " м²"],
+      ["Площадь с запасом", numberFormat2.format(result.areaWithWaste) + " м²"],
+      ["Листов к покупке", numberFormat0.format(result.sheets) + " шт. × " +
+        moneyFormat.format(result.pricePerSheet) + " ₽ = " +
+        moneyFormat.format(Math.round(result.sheetsCost)) + " ₽"],
+      ["Кромка 0.4 мм", numberFormat2.format(result.edgeThinWithWaste) + " м × " +
+        moneyFormat.format(result.pricePerMeterThin) + " ₽ = " +
+        moneyFormat.format(Math.round(result.edgeThinCost)) + " ₽"],
+      ["Кромка 2 мм", numberFormat2.format(result.edgeThickWithWaste) + " м × " +
+        moneyFormat.format(result.pricePerMeterThick) + " ₽ = " +
+        moneyFormat.format(Math.round(result.edgeThickCost)) + " ₽"],
+      ["ОБЩАЯ СТОИМОСТЬ", moneyFormat.format(Math.round(result.totalCost)) + " ₽"]
+    ];
 
-      console.log("PDF: файл сохранён");
-      showToast("PDF-смета сформирована");
-    } catch (error) {
-      console.error("PDF generation error:", error);
-      alert("Ошибка генерации PDF: " + (error && error.message ? error.message : error));
-    } finally {
-      if (pdfButton) {
-        pdfButton.disabled = false;
-      }
-    }
+    window.generateSmetaPDF({
+      title: "Смета на ЛДСП и кромку",
+      masterName: company,
+      date: new Date().toLocaleDateString("ru-RU"),
+      columns: [
+        "№",
+        "Название детали",
+        "Длина, мм",
+        "Ширина, мм",
+        "Кол-во, шт.",
+        "Кромка",
+        "Сумма, ₽"
+      ],
+      details: details,
+      totals: totals,
+      filename: "smeta_ldsp.pdf"
+    });
+
+    showToast("Окно печати сметы открыто");
   }
 
   // Перед печатью (Ctrl+P или кнопка «Печать / PDF» в панели экспорта)

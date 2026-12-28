@@ -2,6 +2,10 @@
 (function () {
   "use strict";
 
+  // Кнопка «Скачать PDF» обрабатывается этим скриптом — общий модуль
+  // assets/pdf-export.js не должен добавлять свою кнопку на страницу.
+  window.smetaPdfCustom = true;
+
   const STORAGE_KEY = "masterraschet:kitchen:v1";
   // Дополнительный ключ из ТЗ: данные дублируются, при чтении он в приоритете.
   const STORAGE_KEY_ALT = "kitchen_calc_data";
@@ -673,51 +677,77 @@
     addTotal("Общая сумма", moneyFormat.format(Math.round(result.total)) + " ₽", true);
   }
 
-  // Генерация PDF. Контейнер всегда offscreen (см. style.css):
-  // display:none использовать нельзя — html2canvas отдаст пустой файл.
-  async function generatePDF() {
-    if (typeof window.html2pdf === "undefined") {
-      alert("Библиотека PDF не загружена. Проверьте подключение html2pdf.js");
+  // Генерация PDF через общий модуль assets/pdf-export.js:
+  // смета собирается в новом окне и уходит в диалог печати («Сохранить как PDF»).
+  function generatePDF() {
+    if (typeof window.generateSmetaPDF !== "function") {
+      alert("Модуль PDF не загружен. Проверьте подключение assets/pdf-export.js");
       return;
     }
 
-    const element = document.getElementById("kitchen-pdf-invoice");
-    if (!element) {
-      return;
+    const result = calculate();
+    const company = pdfCompanyInput && pdfCompanyInput.value.trim()
+      ? pdfCompanyInput.value.trim()
+      : "МастерРасчёт";
+
+    // Таблица модулей: тип, ширина, высота, глубина, фасад, фурнитура, цена.
+    const fittingsText = result.drawers > 0 ? "Петли + направляющие" : "Петли";
+    const modulesCostPerUnit = result.modules > 0
+      ? (result.bodyCost + result.facadeCost + result.hardwareCost) / result.modules
+      : 0;
+
+    const details = [];
+    for (let i = 0; i < result.modules; i += 1) {
+      details.push({
+        cells: [
+          String(i + 1),
+          "Базовый модуль",
+          numberFormat0.format(result.avgWidth),
+          numberFormat0.format(result.bodyHeight),
+          numberFormat0.format(result.bodyDepth),
+          result.facadeMatName,
+          fittingsText,
+          moneyFormat.format(Math.round(modulesCostPerUnit)) + " ₽"
+        ]
+      });
     }
 
-    if (pdfButton) {
-      pdfButton.disabled = true;
-    }
+    const totals = [
+      ["Длина кухни", numberFormat2.format(result.kitchenLength) + " пог.м"],
+      ["Площадь корпусов ЛДСП", numberFormat2.format(result.bodyAreaWithWaste) + " м²"],
+      ["Площадь фасадов (" + result.facadeMatName + ")", numberFormat2.format(result.facadeArea) + " м²"],
+      ["Длина столешницы (" + result.topMatName + ")", numberFormat2.format(result.topLength) + " пог.м"],
+      ["Площадь фартука (" + result.apronMatName + ")", numberFormat2.format(result.apronAreaWithWaste) + " м²"],
+      ["Петли", numberFormat0.format(result.hinges) + " шт."],
+      ["Направляющие", numberFormat0.format(result.runners) + " компл."],
+      ["Стоимость корпусов", moneyFormat.format(Math.round(result.bodyCost)) + " ₽"],
+      ["Стоимость фасадов", moneyFormat.format(Math.round(result.facadeCost)) + " ₽"],
+      ["Стоимость столешницы", moneyFormat.format(Math.round(result.topCost)) + " ₽"],
+      ["Стоимость фартука", moneyFormat.format(Math.round(result.apronCost)) + " ₽"],
+      ["Стоимость фурнитуры", moneyFormat.format(Math.round(result.hardwareCost)) + " ₽"],
+      ["ОБЩАЯ СТОИМОСТЬ", moneyFormat.format(Math.round(result.total)) + " ₽"]
+    ];
 
-    try {
-      // Перед генерацией обязательно заполняем контейнер актуальными данными.
-      const result = calculate();
-      fillKitchenPdfInvoice(result);
-      console.log("PDF: контейнер заполнен");
+    window.generateSmetaPDF({
+      title: "Смета на кухню",
+      masterName: company,
+      date: new Date().toLocaleDateString("ru-RU"),
+      columns: [
+        "№",
+        "Тип модуля",
+        "Ширина, мм",
+        "Высота, мм",
+        "Глубина, мм",
+        "Фасад",
+        "Фурнитура",
+        "Цена, ₽"
+      ],
+      details: details,
+      totals: totals,
+      filename: "smeta_kuhnya.pdf"
+    });
 
-      console.log("PDF: начинаю генерацию");
-      await window.html2pdf()
-        .set({
-          margin: 10,
-          filename: "smeta_kuhnya.pdf",
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        })
-        .from(element)
-        .save();
-
-      console.log("PDF: файл сохранён");
-      showToast("PDF-смета сформирована");
-    } catch (error) {
-      console.error("PDF generation error:", error);
-      alert("Ошибка генерации PDF: " + (error && error.message ? error.message : error));
-    } finally {
-      if (pdfButton) {
-        pdfButton.disabled = false;
-      }
-    }
+    showToast("Окно печати сметы открыто");
   }
 
   // --- Печать / Word / Excel ---------------------------------------------
