@@ -214,6 +214,142 @@
     );
   }
 
+  /* ---------- Мобильное бургер-меню ---------- */
+
+  function closeNav() {
+    document.body.classList.remove("nav-open");
+    var burger = document.querySelector(".site-header__burger");
+    if (burger) {
+      burger.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function ensureBurgerMenu() {
+    var headerInner = document.querySelector(".site-header__inner");
+    var nav = document.querySelector(".site-nav");
+    if (!headerInner || !nav) {
+      return;
+    }
+
+    if (document.querySelector(".site-header__burger")) {
+      return;
+    }
+
+    var burger = document.createElement("button");
+    burger.type = "button";
+    burger.className = "site-header__burger";
+    burger.setAttribute("aria-label", "Открыть меню");
+    burger.setAttribute("aria-expanded", "false");
+    burger.setAttribute("aria-controls", "site-nav");
+    burger.innerHTML = '<span class="site-header__burger-icon" aria-hidden="true"></span>';
+
+    burger.addEventListener("click", function () {
+      var open = document.body.classList.toggle("nav-open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+      burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+    });
+
+    // Клик по пункту меню закрывает выпадающий список.
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) {
+        closeNav();
+      }
+    });
+
+    // Escape и клик вне шапки закрывают меню.
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeNav();
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!document.body.classList.contains("nav-open")) {
+        return;
+      }
+      if (!event.target.closest(".site-header")) {
+        closeNav();
+      }
+    });
+
+    // Меню раскрывается только на мобильных: при расширении вьюпорта
+    // состояние сбрасывается, чтобы nav вернулся в обычную строку.
+    var mobileQuery = window.matchMedia("(max-width: 768px)");
+    var onViewportChange = function () {
+      if (!mobileQuery.matches) {
+        closeNav();
+      }
+    };
+    if (typeof mobileQuery.addEventListener === "function") {
+      mobileQuery.addEventListener("change", onViewportChange);
+    } else if (typeof mobileQuery.addListener === "function") {
+      mobileQuery.addListener(onViewportChange);
+    }
+
+    nav.id = nav.id || "site-nav";
+
+    // Бургер ставим перед кнопкой темы (если она уже добавлена),
+    // иначе в конец строки шапки.
+    var themeToggle = headerInner.querySelector(".theme-toggle-btn");
+    if (themeToggle) {
+      headerInner.insertBefore(burger, themeToggle);
+    } else {
+      headerInner.appendChild(burger);
+    }
+  }
+
+  /* ---------- Пустые рекламные блоки ---------- */
+
+  function isAdSlotEmpty(slot) {
+    // Плейсхолдер «Рекламный блок» рисуется через ::before, поэтому
+    // пустым считается слот без дочерних узлов и без собственного текста.
+    return slot.children.length === 0 && cleanText(slot.textContent) === "";
+  }
+
+  function syncAdSlot(slot) {
+    if (isAdSlotEmpty(slot)) {
+      slot.classList.add("is-empty");
+    } else {
+      slot.classList.remove("is-empty");
+    }
+  }
+
+  function ensureAdSlotsObserver() {
+    if (window.__adSlotsObserverInstalled) {
+      return;
+    }
+    window.__adSlotsObserverInstalled = true;
+
+    var slots = document.querySelectorAll(".ad-slot");
+    slots.forEach(syncAdSlot);
+
+    // Наблюдатель: при вставке рекламы в слот блок появляется сам,
+    // при очистке — снова скрывается.
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        syncAdSlot(mutation.target);
+        Array.prototype.forEach.call(
+          mutation.target.querySelectorAll(".ad-slot"),
+          syncAdSlot
+        );
+      });
+    });
+
+    slots.forEach(function (slot) {
+      observer.observe(slot, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+    });
+
+    // Слоты могут появиться позже (например, монтируются скриптом).
+    var pageObserver = new MutationObserver(function () {
+      document.querySelectorAll(".ad-slot").forEach(syncAdSlot);
+    });
+    pageObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
   var RESULT_SELECTORS = [
     ".results",
     ".results__grid",
@@ -932,10 +1068,39 @@
     document.body.appendChild(noscript);
   }
 
+  /* ---------- Обёртки таблиц для мобильного скролла ---------- */
+
+  // Каждая таблица деталей оборачивается в .table-wrap с overflow-x: auto,
+  // чтобы на узком экране таблица скроллилась внутри себя.
+  function wrapTables() {
+    var scope = getScope();
+
+    scope.querySelectorAll("table").forEach(function (table) {
+      if (table.closest(EXCLUDE_SELECTOR)) {
+        return;
+      }
+      // Служебные таблицы (схемы раскроя, карты) не трогаем.
+      if (table.closest(".cutting-sheet, .scheme, .foundation-scheme")) {
+        return;
+      }
+      if (table.parentElement && table.parentElement.classList.contains("table-wrap")) {
+        return;
+      }
+
+      var wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  }
+
   function init() {
     appendMetrikaNoscript();
     applyTheme();
     ensureThemeToggle();
+    ensureBurgerMenu();
+    ensureAdSlotsObserver();
+    wrapTables();
 
     if (document.querySelector("[" + PANEL_ATTR + "]")) {
       return;
