@@ -6,6 +6,28 @@
   // assets/pdf-export.js не должен добавлять свою кнопку на страницу.
   window.smetaPdfCustom = true;
 
+  // --- Яндекс.Метрика: цели счётчика 115642620 ---------------------------
+  const METRIKA_COUNTER_ID = 115642620;
+  const goalLastSentAt = {};
+  // Цель Calc_done отправляется только после действий пользователя,
+  // чтобы не засчитывать автоматический пересчёт при загрузке страницы.
+  let calcGoalArmed = false;
+
+  // Безопасная отправка цели: если счётчик не загрузился (например,
+  // его заблокировал блокировщик), просто ничего не делаем.
+  function trackGoal(goal, cooldownMs) {
+    if (typeof ym !== "function") {
+      return;
+    }
+
+    const now = Date.now();
+    if (cooldownMs && goalLastSentAt[goal] && now - goalLastSentAt[goal] < cooldownMs) {
+      return;
+    }
+    goalLastSentAt[goal] = now;
+    ym(METRIKA_COUNTER_ID, "reachGoal", goal);
+  }
+
   const STORAGE_KEY = "masterraschet:sheet-materials:v1";
   const PRESETS = {
     "2800x2070": { length: 2800, width: 2070 },
@@ -249,6 +271,12 @@
     usagePartsValue.textContent = numberFormat2.format(netArea) + " м²";
     usageWasteValue.textContent = numberFormat2.format(wasteArea) + " м²";
 
+    // Цель «расчёт выполнен»: после обновления итогов, но не чаще
+    // раза в 1,5 секунды, чтобы ввод числа не слал цель на каждый символ.
+    if (calcGoalArmed) {
+      trackGoal("Calc_done", 1500);
+    }
+
     return {
       sheet,
       sheetArea,
@@ -427,16 +455,25 @@
 
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(url)
-        .then(() => showToast("Ссылка скопирована!"))
+        .then(() => {
+          showToast("Ссылка скопирована!");
+          trackGoal("link_copied");
+        })
         .catch(() => {
           const copied = fallbackCopy(url);
           showToast(copied ? "Ссылка скопирована!" : "Не удалось скопировать ссылку");
+          if (copied) {
+            trackGoal("link_copied");
+          }
         });
       return;
     }
 
     const copied = fallbackCopy(url);
     showToast(copied ? "Ссылка скопирована!" : "Не удалось скопировать ссылку");
+    if (copied) {
+      trackGoal("link_copied");
+    }
   }
 
   // --- Экспорт сметы в PDF ------------------------------------------------
@@ -578,7 +615,7 @@
       ["ОБЩАЯ СТОИМОСТЬ", moneyFormat.format(Math.round(result.totalCost)) + " ₽"]
     ];
 
-    window.generateSmetaPDF({
+    const pdfOpened = window.generateSmetaPDF({
       title: "Смета на ЛДСП и кромку",
       masterName: company,
       date: new Date().toLocaleDateString("ru-RU"),
@@ -595,6 +632,12 @@
       totals: totals,
       filename: "smeta_ldsp.pdf"
     });
+
+    // Цель «PDF сформирован»: окно печати открылось (generateSmetaPDF
+    // возвращает false, если браузер заблокировал всплывающее окно).
+    if (pdfOpened !== false) {
+      trackGoal("pdf_download");
+    }
 
     showToast("Окно печати сметы открыто");
   }
@@ -830,6 +873,7 @@
       });
       saveStatus.textContent = "Смета сохранена в браузере: " + time;
       showToast("Смета сохранена");
+      trackGoal("smeta_saved");
     } catch (error) {
       saveStatus.textContent = "Не удалось сохранить: хранилище браузера недоступно.";
       showToast("Сохранение недоступно в этом браузере");
@@ -963,20 +1007,26 @@
       updateUrl();
     };
 
+    // Пересчёт по действию пользователя: разрешает цель Calc_done.
+    const onUserRecalculate = () => {
+      calcGoalArmed = true;
+      syncAndRecalculate();
+    };
+
     presetSelect.addEventListener("change", () => {
       syncCustomVisibility(false);
-      syncAndRecalculate();
+      onUserRecalculate();
     });
 
     document.addEventListener("input", (event) => {
       if (event.target instanceof HTMLInputElement && event.target.type === "number") {
-        syncAndRecalculate();
+        onUserRecalculate();
       }
     });
 
     document.addEventListener("change", (event) => {
       if (event.target !== presetSelect) {
-        syncAndRecalculate();
+        onUserRecalculate();
       }
     });
 
@@ -986,7 +1036,7 @@
         return;
       }
       clampInputToRange(input);
-      syncAndRecalculate();
+      onUserRecalculate();
     });
 
     detailsBody.addEventListener("click", (event) => {
@@ -1002,10 +1052,11 @@
 
       button.closest(".detail-row").remove();
       updateRemoveButtons();
-      syncAndRecalculate();
+      onUserRecalculate();
     });
 
     addRowButton.addEventListener("click", () => {
+      calcGoalArmed = true;
       addRow({
         name: "",
         length: 800,
@@ -1035,11 +1086,22 @@
         prepareInvoiceForPrint();
       }
     }, true);
+
+    // Цель для кнопки «Скачать для Excel (.csv)» в общей панели экспорта
+    // (export-estimate.js): её обработчик скачивает файл синхронно, поэтому
+    // документный слушатель срабатывает уже после скачивания.
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target && target.closest && target.closest('[data-export-action="csv"]')) {
+        trackGoal("csv_export");
+      }
+    });
+
     if (copyLinkButton) {
       copyLinkButton.addEventListener("click", copyLink);
     }
     if (recalculateButton) {
-      recalculateButton.addEventListener("click", syncAndRecalculate);
+      recalculateButton.addEventListener("click", onUserRecalculate);
     }
 
     // Приоритет: параметры URL > сохранённая смета > состояние по умолчанию.

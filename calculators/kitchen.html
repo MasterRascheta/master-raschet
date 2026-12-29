@@ -10,11 +10,24 @@
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../favicon.svg">
   <link rel="stylesheet" href="../assets/style.css">
-  <!-- html2pdf.js для экспорта сметы в PDF. defer + onerror: при недоступности CDN
-       калькулятор продолжает работать, кнопка PDF сообщит об ошибке. -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"
-          defer onerror="window.__html2pdfFailed = true;"></script>
   <script src="../assets/kitchen.js" defer></script>
+  <script src="../assets/pdf-export.js" defer></script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j] === r) return k=r.parentNode;}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+ym(115642620, "init", {
+clickmap:true,
+trackLinks:true,
+accurateTrackBounce:true,
+webvisor:true
+});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115642620" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body class="theme-furniture">
   <header class="site-header">
@@ -392,9 +405,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Контейнер PDF-сметы кухни. На экране он выведен за пределы экрана
-       (offscreen, см. style.css), поэтому html2canvas его рендерит;
-       при печати Ctrl+P виден только он. -->
+  <!-- Контейнер печатной сметы кухни. На экране он выведен за пределы экрана
+       (offscreen, см. style.css); при печати Ctrl+P виден только он.
+       Кнопка «Скачать PDF» использует assets/pdf-export.js. -->
   <div id="kitchen-pdf-invoice" aria-hidden="true">
     <h1 class="pdf-invoice__title">Смета на кухню</h1>
     <div class="pdf-invoice__meta">
