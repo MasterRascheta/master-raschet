@@ -3799,11 +3799,24 @@ body.dark-theme .export-panel__btn.is-copied {
   /* Страховка от горизонтального скролла страницы.
      Только clip: hidden на html ломает position:sticky. */
   html {
+    width: 100%;
     overflow-x: clip;
   }
 
   body {
+    width: 100%;
     overflow-x: clip;
+  }
+
+  /* Дети grid/flex-контейнеров не должны раздувать колонку (min-width:auto). */
+  .calc-layout > *,
+  .form-grid > *,
+  .calc-inputs > *,
+  .results > *,
+  .results__grid > *,
+  .actions > * {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .site-header__inner {
@@ -3921,10 +3934,28 @@ body.dark-theme .export-panel__btn.is-copied {
     font-size: 0.95rem;
   }
 
-  /* Двухколоночная раскладка складывается в одну колонку. */
+  /* Двухколоночная раскладка складывается в одну колонку.
+     minmax(0, 1fr) обязателен: обычный 1fr = minmax(auto, 1fr) не сжимается. */
   .calc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 16px;
+    max-width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .field--wide {
+    grid-column: auto;
+  }
+
+  .results__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calc-inputs {
+    min-width: 0;
     max-width: 100%;
   }
 
@@ -3972,17 +4003,30 @@ body.dark-theme .export-panel__btn.is-copied {
     font-size: 16px;
   }
 
-  /* Контейнер табличных данных: таблица скроллится внутри себя. */
-  .table-wrap {
+  /* Контейнер табличных данных: таблица скроллится внутри себя.
+     .table-scroll — обёртка таблицы ЛДСП в sheet-materials.html. */
+  .table-wrap,
+  .table-scroll {
     max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  .details-table {
-    min-width: 620px;
+  .details-table,
+  .details-table.sheet-table {
+    min-width: 520px;
     width: 100%;
     border-collapse: collapse;
+  }
+
+  .details-panel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .details-table td,
@@ -3990,8 +4034,15 @@ body.dark-theme .export-panel__btn.is-copied {
     white-space: nowrap;
   }
 
+  .container,
+  main {
+    max-width: 100%;
+  }
+
   .container {
-    padding: 0 16px;
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .result-card {
