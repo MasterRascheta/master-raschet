@@ -4270,3 +4270,16 @@ body.dark-theme .scheme-badge {
     display: none;
   }
 }
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: clip !important;
+    width: 100% !important;
+  }
+  main, .calc-layout, .container, #main-content {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .calc-layout > *, .form-grid > *, .results > *, .calc-inputs > * {
+    min-width: 0 !important;
+  }
+}
