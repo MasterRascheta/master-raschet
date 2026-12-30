@@ -6,22 +6,7 @@
 (function () {
   "use strict";
 
-  // Яндекс Метрика: счётчик 115211999.
-  if (typeof window.ym !== "function") {
-    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-    m[i].l=1*new Date();
-    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-    ym(115211999, "init", {
-      ssr: true,
-      webvisor: true,
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true
-    });
-  }
+  // Яндекс Метрика: счётчик инициализируется в HTML <head>, здесь только цели.
 
   var PANEL_ATTR = "data-export-estimate";
   var EXCLUDE_SELECTOR = ".export-panel, [data-export-ignore]";
@@ -1233,7 +1218,7 @@
     }
 
     if (typeof ym === "function") {
-      ym(115211999, "reachGoal", "export_estimate");
+      ym(115642620, "reachGoal", "export_estimate");
     }
 
     var data = buildExportData();
@@ -1272,7 +1257,7 @@
     var wrapper = document.createElement("div");
     var image = document.createElement("img");
 
-    image.src = "https://mc.yandex.ru/watch/115211999";
+    image.src = "https://mc.yandex.ru/watch/115642620";
     image.style.position = "absolute";
     image.style.left = "-9999px";
     image.alt = "";
