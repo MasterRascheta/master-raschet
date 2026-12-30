@@ -36,6 +36,7 @@
   const layerInput = document.getElementById("adhesive-layer");
   const tileThicknessInput = document.getElementById("tile-thickness");
   const layingSelect = document.getElementById("laying-method");
+  const tileLayoutSelect = document.getElementById("tile-layout");
   const reserveInput = document.getElementById("reserve-percent");
 
   const packAreaInput = document.getElementById("pack-area");
@@ -56,8 +57,10 @@
 
   const copyButton = document.getElementById("copy-estimate");
   const toast = document.getElementById("toast");
+  const tilePlanSvg = document.getElementById("tile-plan");
 
   let toastTimer = null;
+  let planDebounceTimer = null;
 
   function toNumber(value, fallback) {
     const cleaned = String(value).replace(/\s/g, "").replace(",", ".");
@@ -141,6 +144,217 @@
 
     const gross = isWalls ? 2 * (length + width) * height : length * width;
     return Math.max(gross - deduct, 0);
+  }
+
+  function drawTilePlan() {
+    if (!tilePlanSvg) {
+      return;
+    }
+
+    const viewBoxWidth = 600;
+    const viewBoxHeight = 400;
+    const padding = 40;
+
+    tilePlanSvg.setAttribute("viewBox", "0 0 " + viewBoxWidth + " " + viewBoxHeight);
+    tilePlanSvg.innerHTML = "";
+
+    const roomLengthM = readClamped(lengthInput, 0, 500, 0);
+    const roomWidthM = readClamped(widthInput, 0, 500, 0);
+    const tileLengthCm = readClamped(tileLengthInput, 1, 200, 30);
+    const tileWidthCm = readClamped(tileWidthInput, 1, 200, 30);
+    const jointMm = readClamped(jointInput, 0, 20, 2);
+
+    if (roomLengthM <= 0 || roomWidthM <= 0) {
+      return;
+    }
+
+    const layout = tileLayoutSelect ? tileLayoutSelect.value : "straight";
+    const isDiagonal = layout === "diagonal";
+
+    const roomRatio = roomLengthM / roomWidthM;
+    const availableWidth = viewBoxWidth - padding * 2;
+    const availableHeight = viewBoxHeight - padding * 2;
+
+    let roomW = availableWidth;
+    let roomH = roomW / roomRatio;
+
+    if (roomH > availableHeight) {
+      roomH = availableHeight;
+      roomW = roomH * roomRatio;
+    }
+
+    const roomX = (viewBoxWidth - roomW) / 2;
+    const roomY = (viewBoxHeight - roomH) / 2;
+
+    const tileWm = tileLengthCm / 100;
+    const tileHm = tileWidthCm / 100;
+
+    const scale = roomW / roomLengthM;
+    const tileWpx = tileWm * scale;
+    const tileHpx = tileHm * scale;
+    const jointPx = (jointMm / 10) * scale;
+
+    const ns = "http://www.w3.org/2000/svg";
+    const roomRect = document.createElementNS(ns, "rect");
+    roomRect.setAttribute("x", roomX);
+    roomRect.setAttribute("y", roomY);
+    roomRect.setAttribute("width", roomW);
+    roomRect.setAttribute("height", roomH);
+    roomRect.setAttribute("fill", "var(--surface-soft)");
+    roomRect.setAttribute("stroke", "var(--line-strong)");
+    roomRect.setAttribute("stroke-width", "2");
+    tilePlanSvg.appendChild(roomRect);
+
+    const clipId = "tile-plan-clip";
+    const defs = document.createElementNS(ns, "defs");
+    const clipPath = document.createElementNS(ns, "clipPath");
+    clipPath.setAttribute("id", clipId);
+    const clipRect = document.createElementNS(ns, "rect");
+    clipRect.setAttribute("x", roomX);
+    clipRect.setAttribute("y", roomY);
+    clipRect.setAttribute("width", roomW);
+    clipRect.setAttribute("height", roomH);
+    clipPath.appendChild(clipRect);
+    defs.appendChild(clipPath);
+    tilePlanSvg.appendChild(defs);
+
+    const tilesGroup = document.createElementNS(ns, "g");
+    tilesGroup.setAttribute("clip-path", "url(#" + clipId + ")");
+
+    if (isDiagonal) {
+      drawDiagonalTiles(
+        tilesGroup,
+        ns,
+        roomX,
+        roomY,
+        roomW,
+        roomH,
+        tileWpx,
+        tileHpx,
+        jointPx
+      );
+    } else {
+      drawStraightTiles(
+        tilesGroup,
+        ns,
+        roomX,
+        roomY,
+        roomW,
+        roomH,
+        tileWpx,
+        tileHpx,
+        jointPx,
+        layout
+      );
+    }
+
+    tilePlanSvg.appendChild(tilesGroup);
+  }
+
+  function drawStraightTiles(
+    group,
+    ns,
+    roomX,
+    roomY,
+    roomW,
+    roomH,
+    tileWpx,
+    tileHpx,
+    jointPx,
+    layout
+  ) {
+    const stepX = tileWpx + jointPx;
+    const stepY = tileHpx + jointPx;
+
+    if (stepX <= 0 || stepY <= 0) {
+      return;
+    }
+
+    const cols = Math.ceil(roomW / stepX) + 2;
+    const rows = Math.ceil(roomH / stepY) + 2;
+
+    for (let row = 0; row < rows; row += 1) {
+      let offsetX = 0;
+      if (layout === "half-offset") {
+        offsetX = (row % 2) * (stepX / 2);
+      } else if (layout === "third-offset") {
+        offsetX = (row % 3) * (stepX / 3);
+      }
+
+      for (let col = 0; col < cols; col += 1) {
+        const x = roomX + col * stepX + offsetX;
+        const y = roomY + row * stepY;
+
+        if (x + tileWpx < roomX || x > roomX + roomW) {
+          continue;
+        }
+
+        const isCut =
+          x + tileWpx > roomX + roomW ||
+          y + tileHpx > roomY + roomH;
+
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", x);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", tileWpx);
+        rect.setAttribute("height", tileHpx);
+        rect.setAttribute("fill", isCut ? "var(--danger-soft)" : "var(--accent-soft)");
+        rect.setAttribute("stroke", "var(--line-strong)");
+        rect.setAttribute("stroke-width", "0.5");
+        if (isCut) {
+          rect.setAttribute("stroke-dasharray", "4 3");
+        }
+        group.appendChild(rect);
+      }
+    }
+  }
+
+  function drawDiagonalTiles(
+    group,
+    ns,
+    roomX,
+    roomY,
+    roomW,
+    roomH,
+    tileWpx,
+    tileHpx,
+    jointPx
+  ) {
+    const centerX = roomX + roomW / 2;
+    const centerY = roomY + roomH / 2;
+    const diag = Math.sqrt(roomW * roomW + roomH * roomH);
+    const step = Math.max(tileWpx + jointPx, 1);
+
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("transform", "rotate(45 " + centerX + " " + centerY + ")");
+
+    const span = diag * 1.2;
+    const cols = Math.ceil(span / step) + 2;
+    const rows = Math.ceil(span / step) + 2;
+
+    for (let row = -rows; row <= rows; row += 1) {
+      for (let col = -cols; col <= cols; col += 1) {
+        const x = centerX + col * step - tileWpx / 2;
+        const y = centerY + row * step - tileHpx / 2;
+
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", x);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", tileWpx);
+        rect.setAttribute("height", tileHpx);
+        rect.setAttribute("fill", "var(--accent-soft)");
+        rect.setAttribute("stroke", "var(--line-strong)");
+        rect.setAttribute("stroke-width", "0.5");
+        g.appendChild(rect);
+      }
+    }
+
+    group.appendChild(g);
+  }
+
+  function schedulePlanUpdate() {
+    window.clearTimeout(planDebounceTimer);
+    planDebounceTimer = window.setTimeout(drawTilePlan, 200);
   }
 
   function calculate() {
@@ -312,9 +526,14 @@
       calculate();
     });
 
+    if (tileLayoutSelect) {
+      tileLayoutSelect.addEventListener("change", schedulePlanUpdate);
+    }
+
     document.addEventListener("input", (event) => {
       if (event.target instanceof HTMLInputElement && event.target.type === "number") {
         calculate();
+        schedulePlanUpdate();
       }
     });
 
@@ -339,6 +558,7 @@
     syncReserve();
     syncMode(false);
     calculate();
+    drawTilePlan();
   }
 
   initialize();
