@@ -3366,6 +3366,7 @@ body.dark-theme .hero__panel::after {
 
 body.dark-theme .panel,
 body.dark-theme .seo-block,
+body.dark-theme .related-calc,
 body.dark-theme .export-panel {
   border-color: var(--line);
   box-shadow: 0 0 0 1px rgba(106, 169, 216, 0.08), var(--shadow);
@@ -4051,6 +4052,66 @@ body.dark-theme .export-panel__btn.is-copied {
   }
 }
 
+/* ---------- Перелинковка «С этим калькулятором используют» ---------- */
+
+.related-calc {
+  margin: 28px 0 40px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.related-calc__title {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.related-calc__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.related-calc__card {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.related-calc__card:hover {
+  transform: translateY(-2px);
+  border-color: #a9c4d8;
+  box-shadow: 0 8px 20px rgba(16, 35, 47, 0.09);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.related-calc__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 769px) {
+  .related-calc__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Партнёрская кнопка под итогом расчёта ---------- */
 
 .affiliate-buy {
@@ -4268,18 +4329,5 @@ body.dark-theme .scheme-badge {
 
   body.printing-plan .lay-plan__actions {
     display: none;
-  }
-}
-@media (max-width: 768px) {
-  html, body {
-    overflow-x: clip !important;
-    width: 100% !important;
-  }
-  main, .calc-layout, .container, #main-content {
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
-  .calc-layout > *, .form-grid > *, .results > *, .calc-inputs > * {
-    min-width: 0 !important;
   }
 }

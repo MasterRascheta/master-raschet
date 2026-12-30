@@ -298,6 +298,220 @@
     }
   }
 
+  /* ---------- Перелинковка «С этим калькулятором используют» ---------- */
+
+  var RELATED_LINKS = {
+    "sheet-materials": [
+      ["kitchen", "Кухня"],
+      ["cutting-map", "Раскрой фанеры"],
+      ["linear-meters", "Погонаж"],
+      ["drawer-details", "Ящики"]
+    ],
+    "kitchen": [
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["drawer-details", "Ящики"],
+      ["hinges-gaslifts", "Петли и газлифты"],
+      ["shelves-glass", "Полки и стекло"]
+    ],
+    "laminate": [
+      ["skirting-flooring", "Плинтусы и линолеум"],
+      ["wall-paint", "Краска"],
+      ["tiles", "Плитка"]
+    ],
+    "tiles": [
+      ["skirting-flooring", "Плинтусы"],
+      ["laminate", "Ламинат"],
+      ["wall-paint", "Краска"]
+    ],
+    "radiators-heating": [
+      ["warm-floor", "Тёплый пол"],
+      ["water-pipes", "Водоснабжение"]
+    ],
+    "drawer-details": [
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["hinges-gaslifts", "Петли"],
+      ["cutting-map", "Раскрой"]
+    ],
+    "cutting-map": [
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["radial-cabinets", "Радиусные шкафы"],
+      ["drawer-details", "Ящики"]
+    ],
+    "timber-volume": [
+      ["extension-house-bom", "Каркасный дом"],
+      ["rafters-truss", "Стропильная система"],
+      ["foundation-strip-slab", "Фундамент"]
+    ],
+    "hinges-gaslifts": [
+      ["kitchen", "Кухня"],
+      ["drawer-details", "Ящики"],
+      ["sheet-materials", "ЛДСП и кромка"]
+    ],
+    "shelves-glass": [
+      ["kitchen", "Кухня"],
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["hinges-gaslifts", "Петли и газлифты"]
+    ],
+    "coatings-wood": [
+      ["timber-volume", "Объём пиломатериалов"],
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["wall-paint", "Краска"]
+    ],
+    "fasteners": [
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["drawer-details", "Ящики"],
+      ["kitchen", "Кухня"]
+    ],
+    "linear-meters": [
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["kitchen", "Кухня"],
+      ["cutting-map", "Раскрой"]
+    ],
+    "radial-cabinets": [
+      ["sheet-materials", "ЛДСП и кромка"],
+      ["cutting-map", "Раскрой"],
+      ["drawer-details", "Ящики"]
+    ],
+    "wall-paint": [
+      ["wallpaper", "Обои"],
+      ["coatings-wood", "Покрытие дерева"],
+      ["tiles", "Плитка"]
+    ],
+    "wallpaper": [
+      ["wall-paint", "Краска"],
+      ["coatings-wood", "Покрытие дерева"],
+      ["skirting-flooring", "Плинтусы"]
+    ],
+    "skirting-flooring": [
+      ["laminate", "Ламинат"],
+      ["tiles", "Плитка"],
+      ["wall-paint", "Краска"]
+    ],
+    "water-pipes": [
+      ["radiators-heating", "Отопление"],
+      ["sewage-slope", "Канализация"],
+      ["water-filtration", "Фильтрация воды"]
+    ],
+    "warm-floor": [
+      ["radiators-heating", "Отопление"],
+      ["laminate", "Ламинат"],
+      ["tiles", "Плитка"]
+    ],
+    "water-filtration": [
+      ["water-pipes", "Водоснабжение"],
+      ["sewage-slope", "Канализация"],
+      ["radiators-heating", "Отопление"]
+    ],
+    "sewage-slope": [
+      ["water-pipes", "Водоснабжение"],
+      ["water-filtration", "Фильтрация воды"],
+      ["foundation-strip-slab", "Фундамент"]
+    ],
+    "roof-gable": [
+      ["rafters-truss", "Стропильная система"],
+      ["roof-hip", "Вальмовая крыша"],
+      ["gutters-drainage", "Водосток"]
+    ],
+    "rafters-truss": [
+      ["roof-gable", "Двускатная крыша"],
+      ["roof-hip", "Вальмовая крыша"],
+      ["timber-volume", "Объём пиломатериалов"]
+    ],
+    "gutters-drainage": [
+      ["roof-gable", "Двускатная крыша"],
+      ["roof-hip", "Вальмовая крыша"],
+      ["siding-facade", "Фасад"]
+    ],
+    "siding-facade": [
+      ["wall-paint", "Краска"],
+      ["roof-gable", "Двускатная крыша"],
+      ["gutters-drainage", "Водосток"]
+    ],
+    "roof-hip": [
+      ["roof-gable", "Двускатная крыша"],
+      ["roof-mansard", "Мансардная крыша"],
+      ["rafters-truss", "Стропильная система"]
+    ],
+    "roof-mansard": [
+      ["roof-gable", "Двускатная крыша"],
+      ["roof-hip", "Вальмовая крыша"],
+      ["rafters-truss", "Стропильная система"]
+    ],
+    "extension-house-bom": [
+      ["timber-volume", "Объём пиломатериалов"],
+      ["foundation-strip-slab", "Фундамент"],
+      ["rafters-truss", "Стропильная система"]
+    ],
+    "piles-soil": [
+      ["foundation-strip-slab", "Ленточный фундамент"],
+      ["timber-volume", "Объём пиломатериалов"],
+      ["extension-house-bom", "Каркасный дом"]
+    ],
+    "foundation-strip-slab": [
+      ["piles-soil", "Сваи"],
+      ["timber-volume", "Объём пиломатериалов"],
+      ["extension-house-bom", "Каркасный дом"]
+    ]
+  };
+
+  function getCurrentStem() {
+    var path = window.location.pathname || "";
+    var file = path.substring(path.lastIndexOf("/") + 1).toLowerCase();
+    if (!file || file.indexOf(".html") === -1) {
+      return "";
+    }
+    return file.replace(/\.html$/, "");
+  }
+
+  function renderRelatedLinks() {
+    if (document.querySelector(".related-calc")) {
+      return;
+    }
+
+    var stem = getCurrentStem();
+    if (!stem || !RELATED_LINKS[stem]) {
+      return;
+    }
+
+    var links = RELATED_LINKS[stem];
+    if (!links || !links.length) {
+      return;
+    }
+
+    var nav = document.createElement("nav");
+    nav.className = "related-calc";
+    nav.setAttribute("aria-label", "С этим калькулятором используют");
+
+    var heading = document.createElement("h3");
+    heading.className = "related-calc__title";
+    heading.textContent = "С этим калькулятором используют";
+    nav.appendChild(heading);
+
+    var list = document.createElement("div");
+    list.className = "related-calc__grid";
+
+    links.forEach(function (item) {
+      var card = document.createElement("a");
+      card.className = "related-calc__card";
+      card.href = "./" + item[0] + ".html";
+      card.textContent = item[1];
+      list.appendChild(card);
+    });
+
+    nav.appendChild(list);
+
+    var footer = document.querySelector("footer");
+    var main = document.querySelector("main");
+
+    if (footer) {
+      footer.parentNode.insertBefore(nav, footer);
+    } else if (main) {
+      main.appendChild(nav);
+    } else {
+      document.body.appendChild(nav);
+    }
+  }
+
   /* ---------- Пустые рекламные блоки ---------- */
 
   function isAdSlotEmpty(slot) {
@@ -1101,6 +1315,7 @@
     ensureBurgerMenu();
     ensureAdSlotsObserver();
     wrapTables();
+    renderRelatedLinks();
 
     if (document.querySelector("[" + PANEL_ATTR + "]")) {
       return;
