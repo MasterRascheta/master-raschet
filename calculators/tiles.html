@@ -158,6 +158,21 @@ webvisor:true
             </div>
 
             <div class="field">
+              <label for="trap-enabled">Трап (слив)</label>
+              <input type="checkbox" id="trap-enabled">
+            </div>
+
+            <div class="field">
+              <label for="trap-size">Размер трапа, мм</label>
+              <select id="trap-size">
+                <option value="50">50 × 50</option>
+                <option value="75">75 × 75</option>
+                <option value="100" selected>100 × 100</option>
+                <option value="150">150 × 150</option>
+              </select>
+            </div>
+
+            <div class="field">
               <label for="laying-method">Способ укладки (запас)</label>
               <select id="laying-method">
                 <option value="straight" selected>Прямая — +5 %</option>
@@ -245,6 +260,10 @@ webvisor:true
               <span class="result__label">Стоимость затирки</span>
               <span class="result__value" id="grout-cost">0 ₽</span>
             </div>
+            <div class="result" id="trap-result" hidden>
+              <span class="result__label">Запил под трап</span>
+              <span class="result__value" id="trap-cut-note">+4 плитки</span>
+            </div>
             <div class="result result--total">
               <span class="result__label">Общая стоимость</span>
               <span class="result__value" id="total-cost">0 ₽</span>
@@ -261,6 +280,9 @@ webvisor:true
         <h3 id="tile-plan-title">Схема раскладки</h3>
         <div class="lay-plan__canvas">
           <svg id="tile-plan" viewBox="0 0 600 400" role="img" aria-label="Схема раскладки плитки"></svg>
+        </div>
+        <div class="lay-plan__actions">
+          <button class="btn btn--ghost" type="button" id="download-plan">Скачать схему</button>
         </div>
       </div>
 
