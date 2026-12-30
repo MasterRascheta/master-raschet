@@ -37,6 +37,8 @@
   const tileThicknessInput = document.getElementById("tile-thickness");
   const layingSelect = document.getElementById("laying-method");
   const tileLayoutSelect = document.getElementById("tile-layout");
+  const trapEnabledInput = document.getElementById("trap-enabled");
+  const trapSizeSelect = document.getElementById("trap-size");
   const reserveInput = document.getElementById("reserve-percent");
 
   const packAreaInput = document.getElementById("pack-area");
@@ -58,6 +60,8 @@
   const copyButton = document.getElementById("copy-estimate");
   const toast = document.getElementById("toast");
   const tilePlanSvg = document.getElementById("tile-plan");
+  const trapResult = document.getElementById("trap-result");
+  const downloadPlanButton = document.getElementById("download-plan");
 
   let toastTimer = null;
   let planDebounceTimer = null;
@@ -248,7 +252,77 @@
       );
     }
 
+    if (trapEnabledInput && trapEnabledInput.checked) {
+      const trapSizeMm = trapSizeSelect ? readClamped(trapSizeSelect, 50, 150, 100) : 100;
+      drawTrap(tilesGroup, ns, roomX, roomY, roomW, roomH, scale, trapSizeMm);
+    }
+
     tilePlanSvg.appendChild(tilesGroup);
+  }
+
+  function drawTrap(group, ns, roomX, roomY, roomW, roomH, scale, trapSizeMm) {
+    const centerX = roomX + roomW / 2;
+    const centerY = roomY + roomH / 2;
+    const trapPx = Math.max((trapSizeMm / 1000) * scale, 6);
+    const half = trapPx / 2;
+    const outer = trapPx;
+
+    const corners = [
+      [
+        [centerX - outer, centerY - outer],
+        [centerX + outer, centerY - outer],
+        [centerX + half, centerY - half],
+        [centerX - half, centerY - half]
+      ],
+      [
+        [centerX + outer, centerY - outer],
+        [centerX + outer, centerY + outer],
+        [centerX + half, centerY + half],
+        [centerX + half, centerY - half]
+      ],
+      [
+        [centerX + outer, centerY + outer],
+        [centerX - outer, centerY + outer],
+        [centerX - half, centerY + half],
+        [centerX + half, centerY + half]
+      ],
+      [
+        [centerX - outer, centerY + outer],
+        [centerX - outer, centerY - outer],
+        [centerX - half, centerY - half],
+        [centerX - half, centerY + half]
+      ]
+    ];
+
+    corners.forEach((points) => {
+      const polygon = document.createElementNS(ns, "polygon");
+      polygon.setAttribute(
+        "points",
+        points.map((p) => p[0] + "," + p[1]).join(" ")
+      );
+      polygon.setAttribute("fill", "var(--danger-soft)");
+      polygon.setAttribute("stroke", "var(--danger)");
+      polygon.setAttribute("stroke-width", "0.75");
+      polygon.setAttribute("stroke-dasharray", "4 3");
+      group.appendChild(polygon);
+    });
+
+    const trapRect = document.createElementNS(ns, "rect");
+    trapRect.setAttribute("x", centerX - half);
+    trapRect.setAttribute("y", centerY - half);
+    trapRect.setAttribute("width", trapPx);
+    trapRect.setAttribute("height", trapPx);
+    trapRect.setAttribute("fill", "var(--surface)");
+    trapRect.setAttribute("stroke", "var(--ink-soft)");
+    trapRect.setAttribute("stroke-width", "2");
+    group.appendChild(trapRect);
+
+    const drain = document.createElementNS(ns, "circle");
+    drain.setAttribute("cx", centerX);
+    drain.setAttribute("cy", centerY);
+    drain.setAttribute("r", Math.max(half * 0.35, 1.5));
+    drain.setAttribute("fill", "var(--ink-soft)");
+    group.appendChild(drain);
   }
 
   function drawStraightTiles(
@@ -404,6 +478,10 @@
     groutCostOutput.textContent = moneyFormat.format(Math.round(groutCost)) + " ₽";
     totalCostOutput.textContent = moneyFormat.format(Math.round(totalCost)) + " ₽";
 
+    if (trapResult) {
+      trapResult.hidden = !(trapEnabledInput && trapEnabledInput.checked);
+    }
+
     return {
       area,
       reserve,
@@ -507,6 +585,79 @@
     showToast(copied ? "Смета скопирована" : "Не удалось скопировать");
   }
 
+  function downloadTilePlanPng() {
+    if (!tilePlanSvg) {
+      return;
+    }
+
+    const clone = tilePlanSvg.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+    const vb = tilePlanSvg.viewBox && tilePlanSvg.viewBox.baseVal;
+    const width = vb && vb.width ? vb.width : 600;
+    const height = vb && vb.height ? vb.height : 400;
+    clone.setAttribute("width", width);
+    clone.setAttribute("height", height);
+
+    const rootStyles = window.getComputedStyle(document.documentElement);
+    const resolveVars = (value) => {
+      return String(value).replace(/var\((--[^)]+)\)/g, (match, name) => {
+        const resolved = rootStyles.getPropertyValue(name).trim();
+        return resolved || match;
+      });
+    };
+
+    const nodes = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll("*")));
+    nodes.forEach((node) => {
+      ["fill", "stroke"].forEach((attr) => {
+        const value = node.getAttribute(attr);
+        if (value && value.indexOf("var(") !== -1) {
+          node.setAttribute(attr, resolveVars(value));
+        }
+      });
+    });
+
+    const xml = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const image = new Image();
+
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          showToast("Не удалось сохранить схему");
+          return;
+        }
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "shema-raskladki-plitki.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      }, "image/png");
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast("Не удалось сохранить схему");
+    };
+
+    image.src = url;
+  }
+
   function initialize() {
     if (!tilesOutput) {
       return;
@@ -528,6 +679,21 @@
 
     if (tileLayoutSelect) {
       tileLayoutSelect.addEventListener("change", schedulePlanUpdate);
+    }
+
+    if (trapEnabledInput) {
+      trapEnabledInput.addEventListener("change", () => {
+        calculate();
+        schedulePlanUpdate();
+      });
+    }
+
+    if (trapSizeSelect) {
+      trapSizeSelect.addEventListener("change", schedulePlanUpdate);
+    }
+
+    if (downloadPlanButton) {
+      downloadPlanButton.addEventListener("click", downloadTilePlanPng);
     }
 
     document.addEventListener("input", (event) => {
